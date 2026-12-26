@@ -1,0 +1,26 @@
+@keyframes sk-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.sk { display: block; }
+.sk-card {
+  background: #FFFCF4;
+  border: 2rpx solid #E3DBC8;
+  border-radius: 24rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 4rpx 4rpx 0 rgba(30, 45, 36, .06);
+}
+.sk-line, .sk-block {
+  background: linear-gradient(90deg, #ECE5D6 25%, #F8F3E7 37%, #ECE5D6 63%);
+  background-size: 300% 100%;
+  animation: sk-shimmer 1.4s linear infinite;
+  border-radius: 12rpx;
+}
+.sk-line { height: 24rpx; margin-bottom: 18rpx; }
+.sk-line:last-child { margin-bottom: 0; }
+.sk-block { height: 180rpx; margin-bottom: 18rpx; border-radius: 18rpx; }
+.sk-w35 { width: 35%; }
+.sk-w45 { width: 45%; }
+.sk-w60 { width: 60%; }
+.sk-w85 { width: 85%; }

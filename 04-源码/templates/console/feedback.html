@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% from 'panels.html' import columns, cards %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">FEEDBACK / 用户反馈与工单</div><h2 class="display page-title">每一次反馈，都值得被认真回复。</h2><p class="lede">收集用户端提交的功能建议、识别问题、内容纠错和使用异常，在这里回复并更新处理状态，用户可在用户端“意见反馈”查看回复。</p></div></div>
+{{cards([('待处理',counts.pending,'条','inbox'),('处理中',counts.working,'条','clock'),('已解决',counts.resolved,'条','circle-check'),('全部反馈',total,'条','message-square-text')])}}
+<form class="filters" method="get">
+<label>处理状态<select name="status"><option value="">全部</option>{% for k,v in statuses.items() %}<option value="{{k}}" {{'selected' if request.args.get('status')==k}}>{{v}}</option>{% endfor %}</select></label>
+<label>反馈类型<select name="category"><option value="">全部</option>{% for k,v in kinds.items() %}<option value="{{k}}" {{'selected' if request.args.get('category')==k}}>{{v}}</option>{% endfor %}</select></label>
+<label>关键词<input name="q" value="{{request.args.get('q','')}}" placeholder="搜索标题或内容"></label>
+<button class="primary">{{icon('search',16)}}筛选</button><a class="btn" href="/admin/feedback">重置</a></form>
+{% if page.items %}{% for f in page.items %}{% set a=amap.get(f.owner) %}
+<article class="stack fb-card"><div class="heading"><div><div class="eyebrow no-rule">{{kinds.get(f.category,f.category)}} · #{{f.id}} · {{a.farm if a else '未知养殖场'}} · {{f.actor or (a.login if a else '')}}</div><h3 class="h2">{{f.title}}</h3></div>{{tag(statuses.get(f.status,f.status),{'pending':'gold','working':'blue','resolved':'green','closed':'gray'}.get(f.status,'gray'))}}</div>
+<p>{{f.body}}</p>
+<p class="muted">提交于 {{f.created.strftime('%Y-%m-%d %H:%M')}}{% if f.contact %} · 联系方式：{{f.contact}}{% endif %}{% if a %} · <a class="link" href="/admin/users/{{a.id}}">查看用户</a>{% endif %}</p>
+{% if f.reply %}<div class="advice">{{icon('message-circle',17)}}<span><b>已回复（{{f.replied_by or '平台管理员'}} · {{f.replied_at.strftime('%Y-%m-%d %H:%M') if f.replied_at else ''}}）：</b>{{f.reply}}</span></div>{% endif %}
+<form method="post" class="filters">
+<input type="hidden" name="id" value="{{f.id}}">
+<label>处理状态<select name="status">{% for k,v in statuses.items() %}<option value="{{k}}" {{'selected' if f.status==k}}>{{v}}</option>{% endfor %}</select></label>
+<label class="wide">回复内容<textarea name="reply" maxlength="1000" rows="2" placeholder="填写回复后用户可在意见反馈页看到">{{f.reply or ''}}</textarea></label>
+<button class="primary">保存回复与状态</button></form>
+</article>{% endfor %}{{pagebar(page.page,page.pages,page.total)}}{% else %}<article>{{empty('没有符合条件的用户反馈')}}</article>{% endif %}
+{% endblock %}

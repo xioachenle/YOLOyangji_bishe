@@ -1,0 +1,41 @@
+{% extends 'base.html' %}{% block content %}
+<section class="guide-hero">
+ <div class="guide-hero-copy"><div class="eyebrow">FIELD GUIDE / 养殖手册</div>
+ <h2 class="display page-title">把鸡养好，<br>是一件<span class="scribble">温柔而专业</span>的事。</h2>
+ <p class="lede">饲料怎么配、病了怎么照护、四季怎么调管理——把日常经验整理成随手可查的小册子。内容参考公开的农业农村部门指南与畜牧技术资料，仅供科普和日常管理参考。</p>
+ <div class="guide-hero-actions"><a class="btn primary" href="?cat=feed">{{icon('wheat',16)}}从饲料配比读起</a><a class="btn" href="?cat=disease">{{icon('stethoscope',16)}}常见疾病与用药</a><span class="guide-tip">{{icon('lightbulb',16)}}<span><b>今日提醒 · {{tip.tag}}</b>{{tip.text}}</span></span></div></div>
+ <div class="guide-hero-art" aria-hidden="true">{{icon('book-heart',84)}}</div>
+</section>
+{% if notices %}<section class="guide-notices" id="notices" aria-label="平台提醒">
+ <div class="guide-notices-head">{{icon('megaphone',18)}}<b>平台提醒</b><small>来自青禾牧场平台的管理建议</small></div>
+ <div class="guide-notice-grid">{% for n in notices %}{% set code=notice_code(n) %}<div class="guide-notice lv-{{n.level}}" data-notice="{{n.id}}"><div class="gn-head"><span class="gn-tag">{{notice_kinds.get(n.category,n.category)}}</span><b>{{n.title}}</b></div><p>{{n.body}}</p>
+<div class="gn-foot" aria-live="polite">{% if code in read_codes %}{{tag('已读','gray')}}{% else %}<form method="post" action="/notices/{{n.id}}/read"><button class="link">{{icon('check',13)}}我已知晓</button></form>{% endif %}</div></div>{% endfor %}</div>
+</section>{% endif %}
+<div class="guide-layout">
+<aside class="guide-side">
+ <div class="eyebrow no-rule">手册分类</div>
+ <nav class="guide-cats" aria-label="手册分类">{% for c in categories %}<a href="?cat={{c.key}}{{'&a='+current.id if current.cat==c.key}}" class="{{'on' if (cat==c.key) or (not cat and current.cat==c.key)}}">{{icon(c.icon,18)}}<span><b>{{c.name}}</b><small>{{c.tagline}}</small></span></a>{% endfor %}</nav>
+ <div class="guide-index"><div class="eyebrow no-rule">{{current_cat.name if cat else '全部文章'}} · {{articles|length}} 篇</div>
+ {% for a in articles %}<a href="?cat={{a.cat}}&a={{a.id}}" class="{{'on' if a.id==current.id}}"><b>{{a.title}}</b><small>{{a.minutes}} 分钟阅读</small></a>{% endfor %}</div>
+</aside>
+<article class="guide-article">
+ <div class="guide-crumb">{{icon(current_cat.icon,15)}}{{current_cat.name}} / {{current_cat.en}}</div>
+ <h2>{{current.title}}</h2>
+ <p class="guide-summary">{{current.summary}}</p>
+ <div class="guide-meta"><span>更新于 {{current.updated}}</span><span>约 {{current.minutes}} 分钟</span>{% for t in current.tags %}{{tag(t,'green')}}{% endfor %}</div>
+ {% for s in current.sections %}
+ <section class="guide-sec">
+  {% if s.h %}<h3>{{s.h}}</h3>{% endif %}
+  {% for para in s.p or [] %}<p>{{para}}</p>{% endfor %}
+  {% if s.list %}<ul class="guide-list">{% for li in s.list %}<li>{{li}}</li>{% endfor %}</ul>{% endif %}
+  {% if s.table %}<div class="scroll guide-table"><table><thead><tr>{% for h in s.table.head %}<th>{{h}}</th>{% endfor %}</tr></thead><tbody>{% for row in s.table.rows %}<tr>{% for cell in row %}<td>{{cell}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endif %}
+ </section>
+ {% endfor %}
+ {% if current.tip %}<div class="guide-callout tip">{{icon('lightbulb',19)}}<div><b>照护小贴士</b><p>{{current.tip}}</p></div></div>{% endif %}
+ {% if current.warn %}<div class="guide-callout warn">{{icon('triangle-alert',19)}}<div><b>安全提示</b><p>{{current.warn}}</p></div></div>{% endif %}
+ {% if current.refs %}<section class="guide-refs"><h3>参考依据</h3><ul>{% for name,url in current.refs %}<li><a href="{{url}}" target="_blank" rel="noopener noreferrer">{{name}}</a></li>{% endfor %}</ul></section>{% endif %}
+ <p class="guide-disclaimer">{{icon('info',15)}}<span>{{disclaimer}}</span></p>
+</article>
+</div>
+<script defer src="{{asset('handbook.js')}}"></script>
+{% endblock %}

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "养殖批次",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "skeleton": "/components/skeleton/skeleton"
+  }
+}

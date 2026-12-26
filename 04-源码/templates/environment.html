@@ -1,0 +1,31 @@
+{% extends 'base.html' %}{% from 'panels.html' import chart,columns %}{% block content %}
+{% if request.path=='/devices' %}
+<div class="sectionbar"><h2>采集点 · {{devices|length}} 台</h2>{% if manage and areas %}<button class="primary" data-open="add">{{icon('plus')}}新增设备</button>{% endif %}</div>
+{% if token %}<article class="stack"><h2>设备 #{{serial}} 的上报密钥</h2><code class="title">{{token}}</code><p>仅本次显示，请妥善保存。使用 X-Device-Key 请求头向 /api/devices/{{serial}}/readings 发送 JSON。</p><a class="btn" href="/devices">完成</a></article>{% endif %}
+{% if manage %}<dialog id="add"><div class="heading"><h2>创建采集点</h2><button data-close>关闭</button></div><form method="post" class="stack">
+<label>设备名称<input name="name" required maxlength="40"></label><label>所属批次<select name="batch" required>{% for x in areas %}<option value="{{x.id}}">{{x.zone}} · {{x.name}}</option>{% endfor %}</select></label>
+<label>采集方式<select name="source">{% for k,v in sources.items() %}<option value="{{k}}">{{v}}</option>{% endfor %}</select></label><button class="primary">创建设备</button></form></dialog>{% endif %}
+<div class="grid">{% for x in devices %}<article class="stack">
+<div class="sectionbar"><h2 class="title">#{{x.id}} {{x.name}}</h2>{{tag('已启用') if x.active else tag('停用','gray')}}</div><div>{{tag(sources[x.source],'blue')}}　{{x.batch.zone}} · {{x.batch.name}}</div>
+<p>最后采集　{{latest[x.id].at.strftime('%Y-%m-%d %H:%M') if latest[x.id] else '暂无记录'}}</p>
+<div class="line"><a class="btn" href="/environment?device={{x.id}}">查看读数</a>{% if manage %}<form method="post"><button name="id" value="{{x.id}}">{{'停用' if x.active else '启用'}}</button></form>
+{% if x.source=='sensor' %}<form method="post" data-confirm="原密钥将立即失效，是否继续？"><input type="hidden" name="id" value="{{x.id}}"><button name="renew" value="1">重置密钥</button></form>{% endif %}{% endif %}</div></article>{% endfor %}</div>
+{% if not devices %}<article>{{empty('请先建立在养批次，再添加采集点','/batches','养殖批次')}}</article>{% endif %}
+{% else %}
+<div class="sectionbar"><form class="line"><select name="device" aria-label="选择采集点" onchange="this.form.submit()">{% if history %}<option value="">全部采集点</option>{% endif %}{% for x in devices %}<option value="{{x.id}}" {{'selected' if d==x}}>{{x.name}} · {{sources[x.source]}}</option>{% endfor %}</select>
+{% if history %}<input type="date" class="tight" name="start" aria-label="开始日期" value="{{request.args.start}}"><input type="date" class="tight" name="end" aria-label="结束日期" value="{{request.args.end}}"><button>查询</button>{% endif %}</form>
+<div class="line">{% if history %}{{export()}}{% else %}<a class="btn" href="/devices">设备管理</a>{% if d %}<a class="btn" href="/history?device={{d.id}}">历史读数</a>{% endif %}{% endif %}</div></div>
+{% if history %}<article><div class="scroll"><table>{{columns(['采集时间','设备','来源','温度 ℃','湿度 %','光照 lx','氨气 ppm','CO₂ ppm','越界项','记录人'])}}<tbody>
+{% for x in page.items %}<tr><td>{{x.at.strftime('%Y-%m-%d %H:%M:%S')}}</td><td>{{x.device.name}}</td><td>{{sources[x.device.source]}}</td>{% for k in sensors %}<td>{{x.values[k]}}</td>{% endfor %}<td>{{issues(x.values,cfg)|join('、') or '—'}}</td><td>{{x.actor}}</td></tr>{% endfor %}
+</tbody></table></div>{{pagebar(page.page,page.pages,page.total)}}</article>
+{% elif d %}
+<article class="stack"><div class="sectionbar"><div><h2>{{d.batch.zone}} · {{d.batch.name}}　{{tag(sources[d.source],'blue')}}</h2><p>{{last.at.strftime('最近采集 %Y-%m-%d %H:%M:%S') if last else '暂未采集'}}　{{'设备已停用' if not d.active}}{{'该批次已结束' if d.batch.ended}}</p></div>
+{% if d.active and not d.batch.ended %}{% if d.source=='manual' %}<button class="primary" data-open="add">录入读数</button>
+<dialog id="add"><div class="heading"><h2>手工采集</h2><button data-close>关闭</button></div><form class="stack" method="post">{% for k,(name,u,a,z) in sensors.items() %}<label>{{name}} ({{u}})<input type="number" name="{{k}}" required min="{{a}}" max="{{z}}" step="0.01"></label>{% endfor %}<button name="device" class="primary" value="{{d.id}}">提交读数</button></form></dialog>
+{% elif d.source=='demo' %}<form method="post"><button name="device" value="{{d.id}}" class="primary">{{icon('refresh-cw',16)}}模拟采集一次</button></form>
+{% else %}<a href="?device={{d.id}}" class="btn">刷新传感器读数</a>{% endif %}{% endif %}</div>
+{% if last %}{% set bad=issues(last.values,cfg) %}<div class="sensor-grid">{% for k,(name,u,a,z) in sensors.items() %}<button data-panel="{{k}}" class="sensor-card {{'chosen' if loop.first}} {{'is-bad' if name in bad}}" style="--mc:{{'#B5452B' if name in bad else ['#C75B38','#4D8593','#D49A3A','#285B45','#7555ad'][loop.index0]}}" aria-pressed="{{'true' if loop.first else 'false'}}">
+<span class="sensor-top"><span class="sensor-name">{{icon(['thermometer','droplets','sun','wind','cloud'][loop.index0],17)}}{{name}}</span><span class="sensor-state {{'text-bad' if name in bad}}">{{'超限' if name in bad else '范围内'}}</span></span><span class="sensor-value"><b>{{last.values[k]}}</b><small>{{u}}</small></span><span class="sensor-range">查看曲线</span></button>{% endfor %}</div>{% if bad %}<p class="error">{{bad|join('、')}}超出当前设置范围，可在智能异常预警中跟进。</p>{% endif %}{% endif %}</article>
+{% if last %}<article><div class="heading"><h2>变化趋势</h2><span class="muted">最近 48 次以内 · 点击上方指标切换</span></div>
+{% for k in sensors %}<div data-pane="{{k}}" {{'hidden' if not loop.first}}>{{chart(charts[k])}}</div>{% endfor %}</article>{% endif %}
+{% else %}<article>{{empty('尚未绑定采集点','/devices','设备管理')}}</article>{% endif %}{% endif %}{% endblock %}

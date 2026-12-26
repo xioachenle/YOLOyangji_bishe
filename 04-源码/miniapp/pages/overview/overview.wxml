@@ -1,0 +1,164 @@
+<view class="page page-tab">
+  <skeleton wx:if="{{loading && !data}}" rows="{{3}}" />
+  <view class="error-box" wx:if="{{error}}" bindtap="refresh">{{error}}（点此重试）</view>
+
+  <block wx:if="{{data}}">
+    <view class="hero rise">
+      <view class="orb orb-a"></view>
+      <view class="orb orb-b"></view>
+      <view class="hero-inner">
+        <view class="row between">
+          <view class="eyebrow">今日牧场 · {{todayText}}</view>
+          <view class="hero-pill">{{greeting}}</view>
+        </view>
+        <view class="hero-title">{{data.user.farm}}</view>
+        <view class="hero-who">{{data.user.name}} · {{data.user.role_label}}</view>
+        <view class="hero-tip" wx:if="{{data.tip}}">
+          <view class="hero-tip-tag">今日养殖提醒 · {{data.tip.tag}}</view>
+          <view class="hero-tip-text">{{data.tip.text}}</view>
+        </view>
+        <view class="hero-actions">
+          <view class="hero-btn" hover-class="btn-hover" bindtap="goDetect">开始一次巡检识别</view>
+          <view class="hero-meta">{{data.stats.open_batches}} 个在养批次 · 入栏合计 {{data.stats.size_total}} 只 · 已启用设备 {{data.stats.stations}} 台</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="tip-box mb24 rise" wx:if="{{!data.areas.length}}" style="animation-delay: 60ms">
+      还没有养殖批次。请先在网页端“养殖批次”新增批次，手机端即可选择批次拍照检测、查看生长档案。
+    </view>
+
+    <view class="stats-grid">
+      <view class="stat s-pine rise" style="animation-delay: 60ms">
+        <view class="stat-label">本期巡检</view>
+        <view class="stat-value num">{{view.inspections}}<text class="unit">次</text></view>
+        <view class="stat-sub">{{deltaText}}</view>
+      </view>
+      <view class="stat s-leaf rise" style="animation-delay: 120ms">
+        <view class="stat-label">识别总数</view>
+        <view class="stat-value num">{{view.total}}<text class="unit">只次</text></view>
+        <view class="stat-sub">健康 {{view.healthy}} · 疑似 {{view.sick}}</view>
+      </view>
+      <view class="stat s-ochre rise" style="animation-delay: 180ms">
+        <view class="stat-label">外观健康率</view>
+        <view class="stat-value num">{{view.rate}}</view>
+        <view class="stat-sub">按识别只次统计</view>
+      </view>
+      <view class="stat s-rust tap rise" style="animation-delay: 240ms" hover-class="btn-hover" bindtap="goAlerts">
+        <view class="stat-label">待处置告警</view>
+        <view class="stat-value num {{view.alerts ? 'ochre' : ''}}">{{view.alerts}}<text class="unit">条</text></view>
+        <view class="stat-sub">待处理 {{view.pending}} · 观察中 {{view.watching}}</view>
+      </view>
+    </view>
+
+    <view class="card rise" style="animation-delay: 280ms">
+      <view class="section-head">
+        <view class="eyebrow">快捷入口</view>
+      </view>
+      <view class="shortcuts">
+        <view class="shortcut" hover-class="btn-hover" bindtap="goDetect"><view class="sc-icon sc-pine">检</view><view class="sc-name">拍照检测</view></view>
+        <view class="shortcut" hover-class="btn-hover" bindtap="goRecords"><view class="sc-icon sc-sky">录</view><view class="sc-name">检测记录</view></view>
+        <view class="shortcut" hover-class="btn-hover" bindtap="goGrowth"><view class="sc-icon sc-leaf">长</view><view class="sc-name">生长档案</view></view>
+        <view class="shortcut" hover-class="btn-hover" bindtap="goEnv"><view class="sc-icon sc-ochre">境</view><view class="sc-name">环境监测</view></view>
+        <view class="shortcut" hover-class="btn-hover" bindtap="goBatches"><view class="sc-icon sc-rust">批</view><view class="sc-name">养殖批次</view></view>
+        <view class="shortcut" hover-class="btn-hover" bindtap="goNotices"><view class="sc-icon sc-muted">提</view><view class="sc-name">平台提醒</view></view>
+      </view>
+    </view>
+
+    <view class="card rise" style="animation-delay: 330ms">
+      <view class="section-head">
+        <view class="eyebrow">巡检概况</view>
+        <view class="tiny">截至 {{data.end}}</view>
+      </view>
+      <seg-tabs items="{{dayItems}}" value="{{daysStr}}" bind:change="setDays" />
+      <view class="row between mt24">
+        <view>
+          <view class="h3">近 {{days}} 天牧场巡检次数</view>
+          <view class="tiny">共 {{data.stats.inspections}} 次巡检{{previousDelta}}</view>
+        </view>
+      </view>
+      <view class="mt16">
+        <trend-chart type="bar" height="{{190}}" labels="{{data.trend.labels}}" series="{{trendSeries}}" />
+      </view>
+    </view>
+
+    <view class="card rise" wx:if="{{data.tasks.total > 0}}" style="animation-delay: 370ms">
+      <view class="section-head">
+        <view class="eyebrow">今日待办</view>
+        <view class="tiny">{{data.tasks.total}} 项{{data.tasks.overdue ? ' · 逾期 ' + data.tasks.overdue + ' 项' : ''}}</view>
+      </view>
+      <view class="task-row" wx:for="{{data.tasks.rows}}" wx:key="title">
+        <view class="task-dot {{item.overdue ? 'late' : ''}}"></view>
+        <view class="grow ellipsis">{{item.title}}</view>
+        <view class="tiny {{item.overdue ? 'rust' : ''}}">{{item.due}}{{item.overdue ? ' · 已逾期' : ''}}</view>
+      </view>
+      <view class="tiny mt16">免疫、休药期、称重等自动提醒与手动任务在网页端“养殖任务日程”维护。</view>
+    </view>
+
+    <view class="card rise" wx:if="{{data.issues.length}}" style="animation-delay: 410ms">
+      <view class="section-head">
+        <view class="eyebrow">待处置告警</view>
+        <view class="link" bindtap="goAlerts">全部 {{data.stats.alerts_open}} 条 ›</view>
+      </view>
+      <view class="list-item" wx:for="{{data.issues}}" wx:key="id" data-id="{{item.id}}" bindtap="onIssue" hover-class="btn-hover">
+        <fade-img src="{{item.thumbUrl}}" w="{{128}}" h="{{128}}" />
+        <view class="grow">
+          <view class="row gap8 wrap">
+            <view class="tag {{item.levelTone}}">{{item.level}}</view>
+            <view class="tag tag-{{item.stateTone}}">{{item.state_label}}</view>
+            <text class="small muted">{{item.batch || '未关联批次'}}</text>
+          </view>
+          <view class="mt8 ellipsis"><text class="strong">疑似 {{item.sick}} 只次</text><text class="muted"> / 共检出 {{item.total}} 只次</text></view>
+          <view class="tiny mt8">{{item.at}}<text wx:if="{{item.due}}"> · 计划复查 {{item.due}}</text></view>
+        </view>
+        <view class="chev">›</view>
+      </view>
+    </view>
+
+    <view class="card rise" style="animation-delay: 450ms">
+      <view class="section-head">
+        <view class="eyebrow">最近巡检</view>
+        <view class="link" bindtap="goRecords">检测记录 ›</view>
+      </view>
+      <view wx:if="{{!data.rows.length}}" class="empty">
+        <view class="empty-art">禾</view>
+        <view class="empty-title">暂无巡检记录</view>
+        <view class="small">去“检测”页拍一张开始吧。</view>
+      </view>
+      <view class="list-item" wx:for="{{data.rows}}" wx:key="id" data-id="{{item.id}}" bindtap="onRecord" hover-class="btn-hover">
+        <fade-img src="{{item.thumbUrl}}" w="{{128}}" h="{{128}}" />
+        <view class="grow">
+          <view class="row gap8">
+            <view class="tag tag-pine">{{item.kind_label}}</view>
+            <text class="small ellipsis grow">{{item.name}}</text>
+          </view>
+          <view class="mt8 small">
+            <text wx:if="{{item.sick > 0}}" class="rust strong">疑似 {{item.sick}} / 共 {{item.total}} 只次</text>
+            <text wx:elif="{{item.total > 0}}" class="pine strong">健康 {{item.total}} 只次</text>
+            <text wx:else class="muted">未检出目标</text>
+            <text class="muted" wx:if="{{item.rate !== null}}"> · 健康率 {{item.rate}}%</text>
+          </view>
+          <view class="tiny mt8">{{item.at}} · {{item.batch_name || '未关联批次'}}</view>
+        </view>
+        <view class="chev">›</view>
+      </view>
+    </view>
+
+    <view class="card rise" wx:if="{{data.notices.length}}" style="animation-delay: 490ms">
+      <view class="section-head">
+        <view class="eyebrow">平台提醒</view>
+        <view class="link" bindtap="goNotices">全部 ›</view>
+      </view>
+      <view class="notice-row" wx:for="{{data.notices}}" wx:key="id" bindtap="goNotices">
+        <view class="row gap8">
+          <view class="tag {{item.level === 'warn' ? 'tag-bad' : item.level === 'tip' ? 'tag-ochre' : 'tag-sky'}}">{{item.category_label}}</view>
+          <text class="strong ellipsis grow">{{item.title}}</text>
+          <view class="tag tag-ok" wx:if="{{item.read}}">已读</view>
+        </view>
+        <view class="tiny mt8 ellipsis-2">{{item.body}}</view>
+      </view>
+    </view>
+
+    <view class="footer-note"><view>识别只次不等同实际存栏，外观分类不构成疾病确诊；</view><view>模型输出供人工复核参考。下拉可刷新数据。</view></view>
+  </block>
+</view>

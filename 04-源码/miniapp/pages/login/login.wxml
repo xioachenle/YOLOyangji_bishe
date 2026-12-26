@@ -1,0 +1,38 @@
+<view class="login">
+  <view class="hero login-hero">
+    <view class="orb orb-a"></view>
+    <view class="orb orb-b"></view>
+    <view class="hero-inner">
+      <view class="eyebrow">QINGHE FARM · 微信小程序端</view>
+      <view class="hero-title">青禾牧场</view>
+      <view class="login-sub">散养鸡生长状态健康监测系统</view>
+      <view class="login-badges">
+        <view class="badge rise" wx:for="{{features}}" wx:key="*this" style="animation-delay: {{index * 90 + 260}}ms">{{item}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card form-card rise" style="animation-delay: 120ms">
+    <seg-tabs items="{{modes}}" value="{{mode}}" bind:change="switchMode" />
+
+    <text class="field-label">账号</text>
+    <input class="field" placeholder="3–32 个字符" placeholder-class="placeholder" value="{{login}}" data-field="login" bindinput="onInput" />
+    <text class="field-label">密码</text>
+    <input class="field" password placeholder="8–100 位" placeholder-class="placeholder" value="{{password}}" data-field="password" bindinput="onInput" />
+    <view wx:if="{{mode === 'register'}}" class="rise">
+      <text class="field-label">养殖场名称（可选）</text>
+      <input class="field" placeholder="例如：青禾散养场" placeholder-class="placeholder" maxlength="40" value="{{farm}}" data-field="farm" bindinput="onInput" />
+    </view>
+
+    <view class="error-box mt16" wx:if="{{error}}">{{error}}</view>
+    <button class="btn btn-primary btn-block mt24" hover-class="btn-hover" loading="{{loading}}" disabled="{{loading}}" bindtap="submit">{{mode === 'login' ? '登 录' : '注册并进入'}}</button>
+    <button class="btn btn-soft btn-block mt16" hover-class="btn-hover" disabled="{{loading}}" bindtap="fillDemo">用体验账号 demo 直接进入</button>
+
+    <view class="login-hint">
+      <view class="hint-row"><view class="hint-dot"></view><text>体验账号 demo / demo123；新注册账号进入后数据从空白开始。</text></view>
+      <view class="hint-row"><view class="hint-dot"></view><text>平台管理员请使用网页端管理后台，小程序仅面向养殖场用户。</text></view>
+    </view>
+  </view>
+
+  <view class="footer-note"><view>检测结果由本机服务端模型推理生成，供人工复核参考，不能替代执业兽医诊断。</view><view>版本 {{version}} · 后端 {{baseUrl}}</view></view>
+</view>

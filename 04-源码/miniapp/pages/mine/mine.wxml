@@ -1,0 +1,37 @@
+<view class="page page-tab">
+  <view class="hero rise" wx:if="{{user}}">
+    <view class="orb orb-a"></view>
+    <view class="orb orb-b"></view>
+    <view class="hero-inner">
+      <view class="row gap20">
+        <view class="avatar">{{initial}}</view>
+        <view class="grow">
+          <view class="hero-title mine-name">{{user.name}}</view>
+          <view class="hero-who">账号 {{user.login}} · {{user.role_label}}</view>
+        </view>
+      </view>
+      <view class="mine-farm">{{user.farm}}</view>
+      <view class="mine-note" wx:if="{{!user.can_handle}}">饲养员角色：可提交检测、录入称重与查看数据；告警处置需由场主或养殖管理员办理。</view>
+    </view>
+  </view>
+
+  <view class="card menu-card rise" style="animation-delay: 80ms">
+    <view class="menu-item" hover-class="btn-hover" data-url="/pages/batches/batches" bindtap="go"><text>养殖批次</text><text class="chev">›</text></view>
+    <view class="menu-item" hover-class="btn-hover" data-url="/pages/growth/growth" bindtap="go"><text>生长档案与均重预测</text><text class="chev">›</text></view>
+    <view class="menu-item" hover-class="btn-hover" data-url="/pages/environment/environment" bindtap="go"><text>环境监测</text><text class="chev">›</text></view>
+    <view class="menu-item" hover-class="btn-hover" data-url="/pages/records/records" bindtap="go"><text>检测记录</text><text class="chev">›</text></view>
+    <view class="menu-item" hover-class="btn-hover" data-url="/pages/notices/notices" bindtap="go"><text>平台提醒</text><text class="chev">›</text></view>
+  </view>
+
+  <view class="card rise" style="animation-delay: 140ms">
+    <view class="eyebrow mb16">关于小程序端</view>
+    <view class="about-line">· 小程序端是毕业设计的扩展：手机拍照上传 → 本机 Flask 服务调用原有 YOLOv8 权重推理 → 返回标注结果并入库。</view>
+    <view class="about-line">· 账号、批次、检测、告警与网页端完全共享；登录、浏览与处置同样写入操作日志，计入管理端活跃度统计。</view>
+    <view class="about-line">· 实时摄像头、视频检测、行为轨迹、养殖手册、养殖台账、报表导出与管理端请在网页端使用。</view>
+    <view class="about-line">· 模型输出供人工复核参考，不能替代执业兽医诊断。</view>
+    <view class="tiny mt16">版本 {{version}} · 后端 {{baseUrl}}</view>
+  </view>
+
+  <button class="btn btn-ghost btn-block" hover-class="btn-hover" bindtap="logout">退出登录</button>
+  <view class="footer-note">登录状态 30 天内有效；修改或重置密码后需重新登录。</view>
+</view>

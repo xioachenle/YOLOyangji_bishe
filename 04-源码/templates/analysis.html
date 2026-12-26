@@ -1,0 +1,52 @@
+{% extends 'base.html' %}{% from 'panels.html' import select_batch,cards,chart as plot,columns %}
+{% block content %}
+{% set report=request.path=='/report' %}
+{% if not b %}<article>{{empty('请先建立批次','/batches','养殖批次')}}</article>
+{% else %}
+<div class="sectionbar noprint"><div class="line">{{select_batch(areas,b)}}{{tag(b.breed,'blue')}}{{tag('模拟称重','gold') if b.readings|selectattr('demo')|list}}</div>
+<div class="line">{% if report %}<form class="line"><input type="hidden" name="batch" value="{{b.id}}"><select name="days" aria-label="统计区间">{% for n,t in [(1,'日报'),(7,'近 7 天'),(30,'近 30 天')] %}<option value="{{n}}" {{'selected' if days==n}}>{{t}}</option>{% endfor %}</select>
+<input class="tight" type="date" name="end" aria-label="截止日期" required value="{{s.end}}" min="{{b.entered}}" max="{{b.ended or today}}"><button>生成报告</button></form>{{export()}}<button class="primary" onclick="window.print()">{{icon('printer',16)}}打印 / 存为 PDF</button>
+{% else %}<a class="btn" href="/growth?batch={{b.id}}">生长档案</a><a class="btn primary" href="/report?batch={{b.id}}">生成健康报告</a>{% endif %}</div></div>
+{% if result is defined %}
+{{cards([('最近均重',b.readings[-1].avg if b.readings else none,'g','scale'),('拟合日增重',result.gain,'g/天','trending-up'),('7 天 · '+result.dates[0].strftime('%m/%d') if result.week else '7 天后',result.week,'g','calendar'),('14 天 · '+result.dates[1].strftime('%m/%d') if result.fortnight else '14 天后',result.fortnight,'g','calendar-days')])}}
+<div class="grid widegrid"><article><div class="heading"><h2>日龄与平均体重</h2><span class="muted">横轴 · 日龄（天）</span></div>
+{% if b.readings %}{{plot(chart)}}<p>推算起点为最后称重日 {{b.readings[-1].day}}。{% if result.week %}预测日为 {{result.dates|join(" 和 ")}}。{% if result.dates[0]<=today %}已有预测日到期，请补充称重后再推算。{% endif %}{% elif result.gain!=none %}外推均重出现非正值，已暂停未来预测。{% endif %}水平参考线为本场目标。</p>{% else %}{{empty('暂无抽样数据','/growth?batch='+b.id|string,'录入称重')}}{% endif %}</article>
+<article class="stack"><h2>预测依据</h2>{% if b.ended %}<p>该批次已结束，仅展示历史称重与回测。</p>{% elif result.gain==none %}{{empty('至少需要 3 个不同日期的称重记录')}}{% else %}
+<div class="fact">目标均重<b>{{cfg.goal}} g</b></div><div class="fact">预计达标<b>{{result.eta or '14 天内无法确定'}}</b></div>
+<div class="fact">下次称重回测 MAE<b>{{result.mae|string+' g' if result.mae!=none else '需至少 4 次记录'}}</b></div>
+<p>使用最近 {{result.count}} 次抽样均重按日期做线性回归。回测时用此前最多 6 次记录预测下一次称重。样本可能来自不同个体，结果仅供短期参考。</p>
+{% if result.gain<cfg.min_gain %}{{tag('低于本场增重目标','gold')}}{% endif %}{% endif %}</article></div>
+<article>
+<div class="sectionbar"><h2>下次称重滚动回测 · {{result.details|length}} 次</h2>{% if result.details %}{{export('导出回测明细')}}{% endif %}</div>
+{% if result.details %}
+<div class="line error-summary">{% for label,v in [('平均绝对误差 MAE',result.mae),('均方根误差 RMSE',result.rmse),('平均偏差',result.bias)] %}<div>{{label}}<strong>{{v}} g</strong></div>{% endfor %}</div>
+<p>从第 4 次称重开始，每次只用此前 3 至 6 次记录，按实际间隔预测下一次均重。偏差为预测减抽样，正值表示高估。汇总使用未舍入值。</p>
+<div class="scroll detail-list" tabindex="0"><table>{{columns(['预测起点','称重日','拟合次数','间隔 (天)','预测 (g)','抽样 (g)','偏差 (g)','绝对误差 (g)'])}}<tbody>
+{% for d in result.details|reverse %}<tr><td>{{d.start}}</td><td>{{d.end}} {{tag('含模拟','gold') if d.demo}}</td><td>{{d.count}}</td><td>{{d.span}}</td><td>{{d.estimate}}</td><td>{{d.actual}}</td><td>{{'%+.1f'|format(d.error)}}</td><td>{{d.absolute}}</td></tr>{% endfor %}
+</tbody></table></div>
+</article><article><div class="heading"><h2>固定天数回测</h2>{{tag('仅匹配当天称重','blue')}}</div>
+<p>从每个可预测的称重日往后找 7 天和 14 天，目标日缺少记录就跳过。拟合只用起点当天和此前记录。两组可能与上表重复，分别统计。</p>
+<div class="scroll detail-list" tabindex="0"><table>{{columns(['预测跨度','有效次数','含模拟次数','MAE (g)','RMSE (g)','平均偏差 (g)'])}}<tbody>
+{% for days,r in result.fixed.items() %}<tr><td>{{days}} 天</td><td>{{r.details|length}}</td><td>{{r.details|selectattr('demo')|list|length}}</td>
+{% for value in [r.mae,r.rmse,r.bias] %}<td>{{value if value!=none else '—'}}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div>
+{% else %}<p>至少需要 4 个不同日期的称重记录，当前有 {{b.readings|length}} 次。</p>{% endif %}</article>
+{% else %}
+{% if report %}<article class="sectionbar"><div><h2>{{farm_name}} · {{b.name}}健康分析报告</h2><p>{{b.zone}}　{{b.breed}}　入栏 {{b.size}} 只　截至 {{s.end}} 为 {{b.days(s.end)}} 日龄</p></div><b>{{s.start}} 至 {{s.end}}</b></article>{% endif %}
+{{cards([('综合评分',s.score,'/ 100','heart-pulse'),('外观健康率',s.rate,'%','activity'),('最近抽样均重',s.avg,'g','scale'),('未结告警',s.pending,'条','bell-ring')])}}
+<div class="grid widegrid">
+<article><div class="heading"><h2>评分明细</h2><span class="muted">{{s.start}} 至 {{s.end}}</span></div>
+<div class="scorewrap"><div class="dial" style="--score:{{s.score or 0}}%"><div><strong>{{s.score if s.score!=none else '—'}}</strong>管理参考分</div></div>
+<div>{% for name,val,key in s.dims %}<div class="fact">{{name}} <small>权重 {{cfg[key]}}</small><b>{{val|string+'%' if val!=none else '缺数据'}}</b></div>{% endfor %}</div></div>
+<p>按可用项加权平均，需有效检测及至少一个其他维度。增重按区间日增重 ≥ {{cfg.min_gain}} g 统计，环境按读数合格比例统计，告警按当前已结案或排除比例统计。</p></article>
+<article><h2>各维度达标情况</h2>{% set valid=s.dims|rejectattr('1','none')|list %}{% if valid|length>=3 %}<div class="chart" data-radar='{{valid|tojson}}'></div>{% else %}{{empty('雷达图需至少三项数据')}}{% endif %}</article></div>
+<div class="grid widegrid"><article><div class="heading"><h2>巡检趋势</h2><span class="muted">检出 {{s.total}} 只次 · 疑似异常 {{s.sick}} 只次</span></div>{{plot(chart)}}</article>
+<article class="stack"><h2>巡检建议</h2>{% for tip in s.tips %}<div class="advice">{{icon('clipboard-check',18)}}{{tip}}</div>{% endfor %}<div class="line"><a class="btn" href="/alerts?batch={{b.id}}">告警处置</a><a class="btn" href="/forecast?batch={{b.id}}">生长预测</a></div></article></div>
+{% if rolling is defined %}<article><div class="heading"><h2>滚动评分趋势</h2><a href="/compare" class="link">查看批次排名</a></div>{{plot(rolling)}}<p>每个点使用截至当天近 30 天内的检测、增重和环境记录，结合当前阈值与最新告警处置状态回算。资料不足的日期留空。</p></article>{% endif %}
+{% if report %}
+<article class="stack"><h2>生长与环境</h2><div class="info"><div><small>期内称重</small><b>{{s.samples|selectattr('day','ge',s.start)|list|length}}</b> 次</div><div><small>最近区间增重</small><b>{{s.gain if s.gain!=none else '—'}}</b> g/天</div><div><small>环境采集</small><b>{{s.readings|length}}</b> 次</div><div><small>越界</small><b>{{s.bad}}</b> 次</div></div>
+{% if s.readings %}<p>期内温度 {{s.readings|map(attribute='values.temp')|min}} 至 {{s.readings|map(attribute='values.temp')|max}} ℃，湿度 {{s.readings|map(attribute='values.humid')|min}} 至 {{s.readings|map(attribute='values.humid')|max}} %。</p>{% endif %}
+{% for w in s.samples[-5:] if w.day>=s.start %}<div class="fact">{{w.day}} · {{w.weights|length}} 只抽样<b>{{w.avg}} g</b></div>{% endfor %}</article>
+<article><h2>异常巡检与处置 · {{s.alerts|length}} 条</h2>{% for a in s.alerts %}<a class="issue" href="/alert/{{a.id}}"><img src="/media/{{a.record_id}}/thumb" alt=""><div>{{a.record.at.strftime('%m/%d %H:%M')}} · 疑似 {{a.record.sick}} 只次<small>{{a.events[-1].note if a.events else '待复核'}}</small></div>{{tag(status[a.state])}}</a>{% else %}<p>本期无异常告警</p>{% endfor %}</article>{% endif %}
+<p class="foot">{{'包含模拟或演示记录。' if s.simulated}}巡检只次可重复，外观筛查和管理评分仅供复核参考。最近均重取截止日前最后一次称重。</p>
+{% endif %}{% endif %}{% endblock %}

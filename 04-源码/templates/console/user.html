@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% from 'panels.html' import cards, chart, columns %}
+{% block content %}
+<div class="sectionbar"><div class="line"><a class="link" href="/admin/users">{{icon('arrow-left',15)}}返回用户列表</a>{{tag('已停用','red') if u.disabled else tag('正常','green')}}{% if u.demo %}{{tag('演示账号','blue')}}{% endif %}</div>
+<div class="line"><form method="post" action="/admin/users/{{u.id}}/status"{% if not u.disabled %} data-confirm="确认停用 {{u.name}} 的账号？停用后该用户将无法登录。"{% endif %}><input type="hidden" name="action" value="{{'enable' if u.disabled else 'disable'}}"><button class="{{'primary' if u.disabled else 'danger'}}">{{'启用账号' if u.disabled else '停用账号'}}</button></form><button class="primary" type="button" data-open="resetPw">{{icon('key-round',16)}}重置密码</button></div></div>
+<article class="user-hero"><span class="avatar lg">{{u.name[0]}}</span><div><h2>{{u.name}} <small>{{u.login}}</small></h2><p>{{u.farm}} · 注册于 {{u.created.strftime('%Y-%m-%d %H:%M') if u.created else '—'}} · 已加入 {{row.age}} 天</p></div></article>
+<dialog id="resetPw"><div class="heading"><h2>重置登录密码</h2><button data-close>关闭</button></div>
+<form method="post" action="/admin/users/{{u.id}}/password" class="stack"><label>新密码（8–100 位）<input type="password" name="password" required minlength="8" maxlength="100" autocomplete="new-password"></label><button class="primary">确认重置</button></form></dialog>
+{{cards([('累计检测',row.detections,'次','scan-line'),('近 30 天活跃',row.active_days,'天','activity'),('近 30 天操作',row.ops,'次','mouse-pointer-click'),('告警 / 未结',alerts_total|string+' / '+row.pending|string,'条','bell')])}}
+<div class="grid widegrid">
+<article><div class="heading"><h2>近 30 天行为与检测</h2><span class="muted">每天记录的浏览与操作次数</span></div>
+{{chart({'labels':series.labels,'series':{'行为次数':series.events,'操作次数':series.ops,'检测次数':series.detections}})}}
+<p>最近活跃：{{row.last.strftime('%Y-%m-%d %H:%M') if row.last else '从未活跃'}}　·　活跃分层：{{tag(row.tier[0],row.tier[1])}}　·　累计页面浏览：{{row.views}} 次（近 30 天）</p></article>
+<article class="stack"><h2>批次与数据</h2>
+{% for b in batches %}<div class="fact"><span>{{b.zone}} · {{b.name}}<small>{{b.breed}} · 入栏 {{b.size}} 只{{' · 已结束' if b.ended}}</small></span><b>{{b.readings|length}} 次称重</b></div>{% else %}<p class="muted">该用户还没有建立养殖批次。</p>{% endfor %}
+<p class="muted">管理员仅查看统计与记录，不代为操作用户端检测或处置。</p></article></div>
+<div class="grid widegrid">
+<article><div class="heading"><h2>最近检测记录</h2><span class="muted">只读展示</span></div>
+{% if recent %}<div class="scroll"><table>{{columns(['时间','文件','类型','目标数','疑似异常','结果'])}}<tbody>{% for x in recent %}<tr><td>{{x.at.strftime('%m-%d %H:%M')}}</td><td>{{x.name}}</td><td>{{kinds.get(x.kind,x.kind)}}{{' · 演示' if x.demo}}</td><td>{{x.total}}</td><td>{{x.sick}}</td><td>{{tag('疑似异常','red') if x.sick else tag('健康','green') if x.total else tag('未检出','gray')}}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">该用户还没有检测记录。</p>{% endif %}</article>
+<article><div class="heading"><h2>最近行为</h2><a class="link" href="/admin/behavior?user={{u.id}}">全部行为 {{icon('arrow-right',14)}}</a></div>
+{% for x in history.items %}<div class="fact"><span>{{x.action}}<small>{{x.resource}}</small></span><b class="fact-time">{{x.at.strftime('%m-%d %H:%M') if x.at else '—'}}</b></div>{% else %}<p class="muted">暂无行为记录</p>{% endfor %}
+{{pagebar(history.page,history.pages,history.total)}}</article></div>
+{% endblock %}

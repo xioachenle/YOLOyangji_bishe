@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% block content %}<article><div class="heading"><h2>告警台账</h2>{{export()}}</div>
+{{fields(areas,True)}}<p>单次识别 1–2 只疑似异常为一般告警，3 只及以上为严重告警。复核结论单独记录，保留模型原始结果。</p>
+ {% if page.items %}
+{% if manage %}
+<form id="bulk-form" method="post" action="/alerts/bulk{{'?' + filters if filters else ''}}">
+<div class="bulk-tools">
+<select name="action" aria-label="批量操作" id="bulk-action" required>
+<option value="">选择批量操作</option>{% for k,v in actions.items() %}<option value="{{k}}" data-states="{{v[0]}}">{{v[2]}}</option>{% endfor %}
+</select>
+<label><input type="checkbox" id="bulk-all" disabled>全选本页可处理项</label>
+<span id="bulk-count" role="status">已选 0 条</span>
+<button type="button" class="primary" id="bulk-open" disabled>批量处置</button>
+</div>
+<dialog id="bulk-dialog" aria-labelledby="bulk-title">
+<div class="stack"><h2 id="bulk-title">确认批量处置</h2>
+<p id="bulk-list"></p>
+<label>统一复核说明<textarea name="note" required maxlength="800" placeholder="请先逐条核对，再填写共同的处置依据。"></textarea></label>
+<label id="bulk-due">计划复查日（可选）<input type="date" name="due" min="{{today}}"></label>
+<p>说明将写入每条告警。需要关联复查图片或填写不同结论时，请单独处置。</p>
+<div class="row"><button type="button" data-close>取消</button><button type="submit" class="primary">确认提交</button></div></div>
+</dialog></form>
+{% endif %}
+<div class="scroll"><table><thead><tr>{% if manage %}<th>选择</th>{% endif %}{% for s in ['巡检文件','批次','告警时间','异常数','级别','状态','计划复查','操作'] %}<th>{{s}}</th>{% endfor %}</tr></thead><tbody>
+{% for a in page.items %}{% set r=a.record %}<tr>{% if manage %}<td><input type="checkbox" class="bulk-item" form="bulk-form" name="items" value="{{a.id}}:{{a.revision}}" data-state="{{a.state}}" aria-label="告警 #{{a.id}}" disabled></td>{% endif %}<td><a class="file" href="/record/{{r.id}}"><img src="/media/{{r.id}}/thumb" alt=""><span>{{r.name}}<small>{{'演示 · ' if r.demo}}#{{r.id}}</small></span></a></td>
+<td>{{r.batch.name if r.batch else '未关联'}}</td><td>{{r.at.strftime('%Y-%m-%d %H:%M')}}</td><td>{{r.sick}}</td><td>{{tag(a.level,'red' if r.sick>=3 else 'gold')}}</td>
+<td>{{tag(status[a.state],{'pending':'red','watch':'gold','false':'gray','done':'green'}[a.state])}}</td><td>{{a.due or '—'}} {{tag('已逾期','red') if a.due and a.due<today}}</td><td><a class="link" href="/alert/{{a.id}}">{{'复核处置' if a.state in ('pending','watch') else '查看详情'}}</a></td></tr>{% endfor %}</tbody></table></div>{% else %}{{empty('暂无符合条件的告警')}}{% endif %}{{pagebar(page.page,page.pages,page.total)}}</article>{% endblock %}

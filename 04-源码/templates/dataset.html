@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block content %}
+<div class="sectionbar"><h2>样本浏览 · {{count}} 张</h2><div class="tabs">{% for key,v in [('','全部'),('healthy','健康组'),('sick','病鸡组')] %}<a class="{{'on' if label==key}}" href="?label={{key}}">{{v}}</a>{% endfor %}</div></div>
+<p class="muted">按文件名前缀分组。选中图片查看原始人工标注，绿色为健康鸡，红色为病鸡。</p>
+<div class="gallery">{% for f in names %}<button data-image="{{f}}"><img alt="{{f}}" src="/sample/{{f}}">{{f}}</button>{% endfor %}</div>
+{{pagebar(n,(count+11)//12,count)}}<dialog style="width:min(960px,94vw)"><div class="heading"><h2 id="filename"></h2><button data-close aria-label="关闭" class="square">{{icon('x')}}</button></div><div class="stage"><canvas></canvas></div></dialog>
+<script>
+document.querySelectorAll('[data-image]').forEach(btn=>btn.onclick=async()=>{
+const img=btn.querySelector('img'),c=document.querySelector('canvas'),ctx=c.getContext('2d')
+await img.decode()
+const {shapes}=await (await fetch(img.src+'?labels')).json()
+c.width=img.naturalWidth;c.height=img.naturalHeight;ctx.drawImage(img,0,0)
+for(const s of shapes){
+ const xx=s.points.map(p=>p[0]),yy=s.points.map(p=>p[1])
+ ctx.strokeStyle=s.label==='sick_chicken'?'#ff402c':'#00ea81';ctx.lineWidth=Math.max(2,c.width/300)
+ ctx.strokeRect(Math.min(...xx),Math.min(...yy),Math.max(...xx)-Math.min(...xx),Math.max(...yy)-Math.min(...yy))
+}
+document.getElementById('filename').textContent=img.alt+' · '+shapes.length+' 个标注'
+document.querySelector('dialog').showModal()
+})</script>{% endblock %}

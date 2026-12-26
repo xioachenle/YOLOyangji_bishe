@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "平台提醒",
+  "usingComponents": {
+    "skeleton": "/components/skeleton/skeleton"
+  }
+}

@@ -1,0 +1,5 @@
+<view class="fi" style="width: {{w}}rpx; height: {{h}}rpx; border-radius: {{radius}}rpx;">
+  <image wx:if="{{src && !failed}}" class="fi-img {{loaded ? 'on' : ''}}" src="{{src}}" mode="{{mode}}" lazy-load="{{lazy}}" bindload="onLoaded" binderror="onFailed" />
+  <view class="fi-shimmer" wx:if="{{src && !loaded && !failed}}"></view>
+  <view class="fi-fail" wx:if="{{!src || failed}}">无图</view>
+</view>

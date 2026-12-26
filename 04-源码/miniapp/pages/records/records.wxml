@@ -1,0 +1,42 @@
+<view class="page">
+  <view class="seg-wrap rise">
+    <seg-tabs items="{{kinds}}" value="{{kind}}" bind:change="setKind" />
+  </view>
+
+  <skeleton wx:if="{{loading && !list.length}}" rows="{{3}}" variant="list" />
+  <view class="error-box" wx:if="{{error}}" bindtap="refresh">{{error}}（点此重试）</view>
+
+  <view class="card rise" wx:if="{{!loading && !list.length && !error}}">
+    <view class="empty">
+      <view class="empty-art">检</view>
+      <view class="empty-title">暂无检测记录</view>
+      <view class="small">去“检测”页拍照或选择示例图片开始第一次识别。</view>
+    </view>
+  </view>
+
+  <view class="card rec-card rise" wx:for="{{list}}" wx:key="id" style="animation-delay: {{index < 6 ? index * 60 : 360}}ms" data-id="{{item.id}}" bindtap="onItem" hover-class="btn-hover">
+    <fade-img src="{{item.thumbUrl}}" w="{{148}}" h="{{148}}" radius="{{18}}" />
+    <view class="grow">
+      <view class="row gap8 wrap">
+        <view class="tag tag-pine">{{item.kind_label}}</view>
+        <view class="tag tag-muted" wx:if="{{item.demo}}">演示</view>
+        <text class="small ellipsis grow">{{item.name}}</text>
+      </view>
+      <view class="mt8 small">
+        <text wx:if="{{item.sick > 0}}" class="rust strong">疑似 {{item.sick}} / 共 {{item.total}} 只次</text>
+        <text wx:elif="{{item.total > 0}}" class="pine strong">健康 {{item.total}} 只次</text>
+        <text wx:else class="muted">未检出目标</text>
+        <text class="muted" wx:if="{{item.rate !== null}}"> · 健康率 {{item.rate}}%</text>
+      </view>
+      <view class="tiny mt8 ellipsis">{{item.at}} · {{item.batch_name || '未关联批次'}}</view>
+      <view class="row gap8 mt8" wx:if="{{item.alert}}">
+        <view class="tag {{item.alert.level === '严重' ? 'tag-bad' : 'tag-warn'}}">告警 {{item.alert.level}}</view>
+        <view class="tag tag-{{item.alertTone}}">{{item.alert.state_label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="more-tip" wx:if="{{loadingMore}}"><view class="spinner"></view><text>加载更多…</text></view>
+  <view class="more-tip" wx:elif="{{list.length && !hasMore}}">— 共 {{total}} 条记录，已全部加载 —</view>
+  <view class="footer-note">筛选、导出 Excel 与打印巡检报告请在网页端“检测记录”使用。</view>
+</view>

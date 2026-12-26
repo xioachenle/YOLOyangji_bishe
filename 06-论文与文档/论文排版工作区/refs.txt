@@ -1,0 +1,21 @@
+ROWE E, DAWKINS M S, GEBHARDT-HENRICH S G. A systematic review of precision livestock farming in the poultry sector: Is technology focussed on improving bird welfare?[J]. Animals, 2019, 9(9): 614.|https://doi.org/10.3390/ani9090614
+DAWKINS M S, CAIN R, ROBERTS S. Optical flow, flock behaviour and chicken welfare[J]. Animal Behaviour, 2012, 84(1): 219-223.|https://ora.ox.ac.uk/objects/uuid:9e412922-af89-468e-b43c-2959637c8604
+JAIHUNI M, GAN H, TABLER T, et al. Broiler mobility assessment via a semi-supervised deep learning model and neo-deep sort algorithm[J]. Animals, 2023, 13(17): 2719.|https://doi.org/10.3390/ani13172719
+MERENDA V R, BODEMPUDI V U C, PAIRIS-GARCIA M D, et al. Development and validation of machine-learning models for monitoring individual behaviors in group-housed broiler chickens[J]. Poultry Science, 2024, 103(12): 104374.|https://doi.org/10.1016/j.psj.2024.104374
+夏元天, 寇旭鹏, 薛洪成, 等. 基于改进YOLO-MAO检测框架的笼养白羽肉鸡行为检测方法[J]. 农业机械学报, 2024, 55(11): 103-111.|https://nyjxxb.ijournals.cn/jcsam/article/abstract/20241111
+陈晨, 卢筱磊, 陈柚青, 等. 基于改进YOLO11s-Broiler的复杂环境下笼养鸡全生长周期行为识别模型[J]. 云南农业大学学报(自然科学), 2025, 40(3): 44-56.|https://xb.ynau.edu.cn/jwk_zk/cn/article/id/20472d78-796e-4feb-b122-b9d782a8769a
+MORTENSEN A K, LISOUSKI P, AHRENDT P. Weight prediction of broiler chickens using 3D computer vision[J]. Computers and Electronics in Agriculture, 2016, 123: 319-326.|https://doi.org/10.1016/j.compag.2016.03.011
+LOWE D G. Distinctive image features from scale-invariant keypoints[J]. International Journal of Computer Vision, 2004, 60(2): 91-110.|https://doi.org/10.1023/B:VISI.0000029664.99615.94
+ANNOTATE. Chicken sick/healthy dataset, version 9[DS/OL]. Roboflow Universe[2026-12-20].|https://universe.roboflow.com/annotate-8nzza/chicken-sick-healthy/dataset/9
+SUPRIYANTO E. Chicken health images dataset: RGB and thermal, version 2[DS/OL]. Kaggle[2026-12-20].|https://www.kaggle.com/datasets/ekosupriyanto/chicken-health-images-dataset-rgb-and-thermal
+WIKIMEDIA COMMONS. Category: Free-range chickens[EB/OL]. [2026-12-20].|https://commons.wikimedia.org/wiki/Category:Free-range_chickens
+PEXELS. Chicken videos[EB/OL]. [2026-12-20]. 本文使用的六段视频编号见附录B。|https://www.pexels.com/search/videos/chicken/
+RINISOFT, NESTLER HORIZON PROJECT. NESTLER – Poultry Behaviour Analytics Detection Dataset, version 1[DS/OL]. Zenodo, 2026. DOI 10.5281/zenodo.20924893.|https://zenodo.org/records/20924893
+REDMON J, DIVVALA S, GIRSHICK R, et al. You only look once: Unified, real-time object detection[C]//IEEE Conference on Computer Vision and Pattern Recognition. 2016: 779-788.|https://openaccess.thecvf.com/content_cvpr_2016/papers/Redmon_You_Only_Look_CVPR_2016_paper.pdf
+ULTRALYTICS. YOLOv8 models, benchmarks and usage examples[EB/OL]. [2026-12-20].|https://docs.ultralytics.com/models/yolov8/
+LIN T Y, MAIRE M, BELONGIE S, et al. Microsoft COCO: Common objects in context[C]//European Conference on Computer Vision. Cham: Springer, 2014: 740-755.|https://arxiv.org/abs/1405.0312
+LOSHCHILOV I, HUTTER F. Decoupled weight decay regularization[C]//International Conference on Learning Representations. 2019.|https://arxiv.org/abs/1711.05101
+ZHANG Y, SUN P, JIANG Y, et al. ByteTrack: Multi-object tracking by associating every detection box[C]//European Conference on Computer Vision. Cham: Springer, 2022: 1-21.|https://arxiv.org/abs/2110.06864
+LUITEN J, OSEP A, DENDORFER P, et al. HOTA: A higher order metric for evaluating multi-object tracking[J]. International Journal of Computer Vision, 2021, 129: 548-578.|https://arxiv.org/abs/2009.07736
+HYNDMAN R J, ATHANASOPOULOS G. Forecasting: Principles and Practice[M/OL]. 3rd ed. Melbourne: OTexts, 2021. Section 5.10, Time series cross-validation[2026-12-20].|https://otexts.com/fpp3/tscv.html
+RECHT B, ROELOFS R, SCHMIDT L, et al. Do ImageNet classifiers generalize to ImageNet?[C]//Proceedings of the 36th International Conference on Machine Learning. PMLR, 2019, 97: 5389-5400.|https://arxiv.org/abs/1902.10811

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}{% from 'panels.html' import columns, cards, chart %}
+{% block content %}
+<div class="sectionbar"><div><h2>饲料耗料管理</h2><p class="muted">记录饲料入库与每日耗料，自动更新库存并按批次估算料肉比（累计耗料 ÷ 增重）。</p></div>
+<div class="line">{% if areas %}<select id="area" aria-label="选择养殖批次"><option value="">全部批次</option>{% for x in areas %}<option value="{{x.id}}" {{'selected' if b and b.id==x.id}}>{{x.zone}} · {{x.name}}{{'（已结束）' if x.ended}}</option>{% endfor %}</select>{% endif %}</div></div>
+{{cards([('库存总量',stock_total,'kg / 单位','package'),('库存金额',value_total,'元','coins'),('本批累计耗料',summary.total if summary else '—','kg','wheat'),('料肉比',(summary.fcr if summary and summary.fcr else '—'),'参考值','scale')])}}
+<div class="grid widegrid">
+<article><div class="heading"><h2>近 14 天耗料趋势</h2><span class="muted">{{b.name if b else '请选择批次'}}</span></div>
+{% if plot %}{{chart(plot)}}{% else %}<p class="muted">选择具体批次后显示该批次的每日耗料。</p>{% endif %}
+<p class="muted">料肉比 = 该批次累计耗料（kg）÷ 估算增重（kg）。估算增重 = （最新抽样均重 − 首次抽样均重）÷ 1000 × 当前存栏，仅供参考。</p></article>
+<article class="stack"><div class="heading"><h2>本批耗料与料肉比</h2>{% if b %}{{tag(b.zone+' · '+b.name,'blue')}}{% endif %}</div>
+{% if summary and b %}
+<div class="fact">首次抽样均重<b>{{summary.avg_first if summary.avg_first is not none else '—'}} g</b></div>
+<div class="fact">最新抽样均重<b>{{summary.avg_last if summary.avg_last is not none else '—'}} g</b></div>
+<div class="fact">当前存栏<b>{{summary.current}} 只</b></div>
+<div class="fact">累计耗料<b>{{summary.total}} kg</b></div>
+<div class="fact">近 30 天日均耗料<b>{{summary.daily}} kg</b></div>
+<div class="fact">估算增重<b>{{summary.gain if summary.gain is not none else '—'}} kg</b></div>
+<div class="fact">料肉比（参考）<b>{{summary.fcr if summary.fcr else '数据不足'}}</b></div>
+{% else %}<p class="muted">先建立批次并录入称重、耗料记录，即可查看料肉比。</p>{% endif %}
+<p class="muted">料肉比需要至少两次抽样称重和耗料记录；生长档案中的称重与死淘存栏会一起参与估算。</p></article></div>
+<div class="grid">
+<article class="stack"><div class="heading"><h2>登记出入库</h2></div>
+<form method="post" action="/feed/log" class="form-grid">
+<label>饲料<select name="feed" required>{% for f in items %}<option value="{{f.id}}">{{f.name}}（余 {{f.stock|round(1)}} {{f.unit}}）</option>{% endfor %}</select></label>
+<label>类型<select name="kind"><option value="use">耗料（出库）</option><option value="in">入库</option></select></label>
+<label>数量<input type="number" name="qty" step="0.01" min="0.01" required placeholder="kg / 单位"></label>
+<label>日期<input type="date" name="day" value="{{today}}" max="{{today}}" required></label>
+<label>关联批次<select name="batch"><option value="">不关联（全场）</option>{% for x in areas %}<option value="{{x.id}}" {{'selected' if b and b.id==x.id}}>{{x.zone}} · {{x.name}}</option>{% endfor %}</select></label>
+<label>备注<input name="note" maxlength="200" placeholder="选填"></label>
+<button class="primary">{{icon('plus',15)}}提交</button></form>
+{% if not items %}<p class="muted">还没有饲料，请先在右侧新增饲料。</p>{% endif %}</article>
+<article class="stack"><div class="heading"><h2>{{'编辑饲料' if edit else '新增饲料'}}</h2>{% if edit %}<a class="btn" href="/feed{{'?batch='+b.id|string if b else ''}}">取消编辑</a>{% endif %}</div>
+<form method="post" action="/feed/item" class="form-grid">
+{% if edit %}<input type="hidden" name="id" value="{{edit.id}}">{% endif %}
+<label>名称<input name="name" required maxlength="50" value="{{edit.name if edit else ''}}" placeholder="如 生长期配合料"></label>
+<label>规格<input name="spec" maxlength="30" value="{{edit.spec if edit else ''}}" placeholder="如 2 号颗粒料"></label>
+<label>单位<select name="unit">{% for u in ['kg','袋','桶','吨'] %}<option {{'selected' if edit and edit.unit==u}}>{{u}}</option>{% endfor %}</select></label>
+{% if not edit %}<label>初始库存<input type="number" name="stock" step="0.01" min="0" value="0"></label>{% endif %}
+<label>单价（元）<input type="number" name="price" step="0.01" min="0" value="{{edit.price if edit else 0}}"></label>
+<label>库存预警线<input type="number" name="warn" step="0.01" min="0" value="{{edit.warn if edit else 0}}"></label>
+<button class="primary">{{'保存修改' if edit else '新增饲料'}}</button></form>
+<p class="muted">库存低于预警线（预警线为 0 表示不提醒）时，会在智能异常预警中生成“饲料库存偏低”。</p></article></div>
+<article><div class="heading"><h2>饲料库存 · {{items|length}} 种</h2></div>
+{% if items %}<div class="scroll"><table>{{columns(['名称','规格','当前库存','库存预警','单价','库存金额','操作'])}}<tbody>
+{% for f in items %}<tr><td><b>{{f.name}}</b></td><td>{{f.spec or '—'}}</td><td><b>{{f.stock|round(2)}}</b> {{f.unit}} {% if f.warn and f.stock<=f.warn %}{{tag('库存偏低','red')}}{% endif %}</td><td>{{f.warn|round(2) if f.warn else '不提醒'}}</td><td>{{f.price or '—'}}</td><td>{{(f.stock*(f.price or 0))|round(2)}}</td>
+<td><div class="line"><a class="link" href="/feed?edit={{f.id}}{{'&batch='+b.id|string if b else ''}}">编辑</a><form method="post" action="/feed/item/{{f.id}}/delete" data-confirm="确认删除 {{f.name }}？有流水的饲料不能删除。"><button class="link">删除</button></form></div></td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{empty('还没有饲料，请先新增')}}{% endif %}</article>
+<article><div class="heading"><h2>最近出入库流水 · {{logs|length}} 条</h2></div>
+{% if logs %}<div class="scroll"><table>{{columns(['日期','类型','饲料','关联批次','数量','备注','记录人','操作'])}}<tbody>
+{% for x in logs %}{% set f=feeds.get(x.feed_id) %}<tr><td>{{x.day}}</td><td>{{tag('入库','green') if x.kind=='in' else tag('耗料','gold')}}</td><td>{{f.name if f else '—'}}</td><td>{{x.batch.name if x.batch else '全场'}}</td><td><b>{{x.qty|round(2)}}</b> {{f.unit if f else ''}}</td><td>{{x.note or '—'}}</td><td>{{x.actor or '—'}}</td>
+<td><form method="post" action="/feed/log/{{x.id}}/delete" data-confirm="删除流水并回补库存？"><button class="link">删除</button></form></td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{empty('还没有出入库流水')}}{% endif %}</article>
+{% endblock %}

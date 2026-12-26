@@ -1,0 +1,41 @@
+.seg {
+  position: relative;
+  display: flex;
+  padding: 6rpx;
+  border-radius: 999rpx;
+  background: #FFFCF4;
+  box-shadow: 0 0 0 2rpx #E3DBC8, 4rpx 4rpx 0 rgba(30, 45, 36, .05);
+  box-sizing: border-box;
+}
+.seg-thumb {
+  position: absolute;
+  top: 6rpx;
+  bottom: 6rpx;
+  left: 6rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #2E6650, #17382B);
+  box-shadow: 0 10rpx 18rpx -12rpx rgba(23, 56, 43, .75);
+  transition: transform .45s cubic-bezier(.3, 1.35, .5, 1);
+  z-index: 0;
+}
+.seg-item {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+  height: 72rpx;
+  padding: 0 8rpx;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  color: #6C796E;
+  white-space: nowrap;
+  transition: color .25s ease;
+}
+.seg-item.on { color: #FFFCF4; font-weight: 700; }
+.seg-label { overflow: hidden; text-overflow: ellipsis; }
+.seg-n { font-size: 20rpx; font-weight: 500; opacity: .85; }
+.seg-sm .seg-item { height: 62rpx; font-size: 24rpx; }

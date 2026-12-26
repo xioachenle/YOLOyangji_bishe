@@ -1,0 +1,55 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/overview/overview",
+    "pages/detect/detect",
+    "pages/alerts/alerts",
+    "pages/mine/mine",
+    "pages/records/records",
+    "pages/record/record",
+    "pages/alert/alert",
+    "pages/growth/growth",
+    "pages/environment/environment",
+    "pages/batches/batches",
+    "pages/notices/notices"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#285B45",
+    "navigationBarTitleText": "青禾牧场",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F1EBDD",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#8C958A",
+    "selectedColor": "#285B45",
+    "backgroundColor": "#FFFCF4",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/overview/overview",
+        "text": "总览"
+      },
+      {
+        "pagePath": "pages/detect/detect",
+        "text": "检测"
+      },
+      {
+        "pagePath": "pages/alerts/alerts",
+        "text": "告警"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的"
+      }
+    ]
+  },
+  "networkTimeout": {
+    "request": 60000,
+    "uploadFile": 180000,
+    "downloadFile": 60000
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

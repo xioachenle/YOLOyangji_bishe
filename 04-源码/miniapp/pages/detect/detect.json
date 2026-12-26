@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "拍照检测",
+  "usingComponents": {
+    "fade-img": "/components/fade-img/fade-img"
+  }
+}

@@ -1,0 +1,79 @@
+<view class="page">
+  <skeleton wx:if="{{loading && !rec}}" rows="{{2}}" />
+  <view class="error-box" wx:if="{{error}}" bindtap="refresh">{{error}}（点此重试）</view>
+
+  <block wx:if="{{rec}}">
+    <view class="card rise">
+      <view class="row between gap12">
+        <view class="eyebrow">检测详情 #{{rec.id}}</view>
+        <view class="row gap8">
+          <view class="tag tag-pine">{{rec.kind_label}}</view>
+          <view class="tag tag-muted" wx:if="{{rec.demo}}">演示数据</view>
+        </view>
+      </view>
+      <view class="chips mt16 mb0">
+        <view class="chip {{view === 'result' ? 'active' : ''}}" data-view="result" bindtap="switchView">标注结果</view>
+        <view class="chip {{view === 'src' ? 'active' : ''}}" data-view="src" bindtap="switchView">原始文件</view>
+      </view>
+      <view class="media-box mt16">
+        <video wx:if="{{isVideo}}" class="video" src="{{mediaSrc}}" controls object-fit="contain" show-center-play-btn />
+        <image wx:else class="shot {{imgLoaded ? 'on' : ''}}" src="{{mediaSrc}}" mode="widthFix" bindload="onMediaLoad" binderror="onMediaLoad" bindtap="previewImage" />
+      </view>
+      <view class="tiny center mt8" wx:if="{{isVideo}}">视频结果来自两阶段跟踪与轨迹表决；原始视频若无法直接播放，服务端会自动生成预览。</view>
+      <view class="tiny center mt8" wx:else>点击图片可放大查看；下载原件与打印巡检报告请在网页端使用。</view>
+    </view>
+
+    <view class="card rise" style="animation-delay: 80ms">
+      <view class="eyebrow mb16">识别结论</view>
+      <view class="row gap12">
+        <view class="grow center"><view class="stat-label">检出目标</view><view class="stat-value num">{{rec.total}}</view><view class="stat-sub">只次</view></view>
+        <view class="grow center"><view class="stat-label">疑似异常</view><view class="stat-value num {{rec.sick ? 'rust' : ''}}">{{rec.sick}}</view><view class="stat-sub">只次</view></view>
+        <view class="grow center"><view class="stat-label">外观健康率</view><view class="stat-value num pine">{{rec.rate === null ? '—' : rec.rate + '%'}}</view><view class="stat-sub">按只次</view></view>
+      </view>
+      <view class="kv-row mt16"><view class="kv-k">文件名称</view><view class="kv-v">{{rec.name}}</view></view>
+      <view class="kv-row"><view class="kv-k">检测方案</view><view class="kv-v">{{rec.scheme}}{{rec.frames ? ' · ' + rec.frames + ' 采样帧' : ''}}</view></view>
+      <view class="kv-row"><view class="kv-k">检测时间</view><view class="kv-v">{{rec.at}}</view></view>
+      <view class="kv-row"><view class="kv-k">所属批次</view><view class="kv-v">{{rec.batch_name || '未关联批次'}}</view></view>
+      <view class="kv-row"><view class="kv-k">阈值（检测 / 异常）</view><view class="kv-v">{{rec.conf}}{{thresholdText}}</view></view>
+      <view class="kv-row" wx:if="{{rec.ms}}"><view class="kv-k">推理耗时</view><view class="kv-v">{{rec.ms}} ms</view></view>
+    </view>
+
+    <view class="card rise" style="animation-delay: 140ms" wx:if="{{rec.alert}}">
+      <view class="row between">
+        <view class="eyebrow">关联告警 #{{rec.alert.id}}</view>
+        <view class="row gap8">
+          <view class="tag {{rec.alert.level === '严重' ? 'tag-bad' : 'tag-warn'}}">{{rec.alert.level}}</view>
+          <view class="tag tag-{{alertTone}}">{{rec.alert.state_label}}</view>
+        </view>
+      </view>
+      <view class="small mt16">一次巡检出现疑似异常即建一条告警：1–2 只为一般，至少 3 只为严重。人工复核只追加处置记录，不修改模型原判。</view>
+      <view class="tiny mt8" wx:if="{{rec.alert.due}}">计划复查日：{{rec.alert.due}}</view>
+      <button class="btn btn-primary btn-block mt16" bindtap="goAlert">查看处置记录并办理{{canHandle ? '' : '（仅查看）'}}</button>
+    </view>
+    <view class="card rise" style="animation-delay: 140ms" wx:elif="{{rec.sick === 0}}">
+      <view class="eyebrow mb16">关联告警</view>
+      <view class="small muted">本次检测未生成告警（未检出疑似异常{{rec.total === 0 ? '，画面中未检出鸡只' : ''}}）。</view>
+    </view>
+
+    <view class="card rise" style="animation-delay: 200ms">
+      <view class="section-head">
+        <view class="eyebrow">目标明细</view>
+        <view class="tiny">{{rec.objects.length}} 个目标</view>
+      </view>
+      <view wx:if="{{!rec.objects.length}}" class="tiny">画面中未检出目标（可能图片过暗、主体过小，或置信度低于阈值）。</view>
+      <view class="obj-item" wx:for="{{rec.objects}}" wx:key="idx">
+        <view class="row between">
+          <view class="row gap8">
+            <text class="strong">#{{item.idx}}</text>
+            <view class="tag tag-{{item.tone}}">{{item.label_text}}</view>
+            <text class="tiny" wx:if="{{item.track_id}}">轨迹 #{{item.track_id}}</text>
+          </view>
+          <text class="num small">{{item.confText}}</text>
+        </view>
+        <view class="tiny mt8">分类置信度 {{item.confText}}{{item.detText ? ' · 检测置信度 ' + item.detText : ''}}{{item.boxText ? ' · 框位置 [' + item.boxText + ']' : ''}}</view>
+      </view>
+    </view>
+  </block>
+
+  <view class="footer-note">检出只次为识别结果，不等同实际存栏；外观分类不构成疾病确诊。</view>
+</view>

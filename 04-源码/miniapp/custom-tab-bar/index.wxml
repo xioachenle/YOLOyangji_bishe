@@ -1,0 +1,9 @@
+<view class="tabbar">
+  <view class="tabbar-inner">
+    <view class="tab-drop" style="transform: translateX({{selected * 100}}%);"></view>
+    <view class="tab-item {{selected === index ? 'on' : ''}}" wx:for="{{list}}" wx:key="path" data-index="{{index}}" data-path="{{item.path}}" hover-class="tab-press" bindtap="switchTab">
+      <view class="tab-ic ic-{{item.icon}}"></view>
+      <text class="tab-text">{{item.text}}</text>
+    </view>
+  </view>
+</view>

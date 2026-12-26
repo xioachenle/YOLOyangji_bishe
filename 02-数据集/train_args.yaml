@@ -1,0 +1,58 @@
+# 训练参数配置 —— 对应论文要求：Mosaic + HSV 增强 + 随机裁剪 + 翻转
+# ================================================
+# 用法（chicken 环境）：
+#   yolo detect train cfg=D:/毕业设计/dataset/train_args.yaml
+#
+# YOLOv8 内置增强没有单独的"随机裁剪"开关，用 scale（随机缩放，等效裁剪局部）
+# + translate（随机平移）组合实现；若论文必须写"随机裁剪"，可加 Albumentations
+# 自定义增强（见 数据集采集与标注规范.md 的"增强实现对照"一节）。
+#
+# CPU 训练注意：本机无独显，全部走 CPU。yolov8n + 640 + 1050 张约 3~6 分钟/epoch，
+# 100 epoch 需要 5~10 小时，建议先 epochs=30 跑通流程，再挂夜里跑全量。
+
+# 数据集
+data: D:/毕业设计/dataset/chick.yaml
+model: yolov8n.pt
+project: D:/毕业设计/dataset/runs
+name: chicken_cpu
+
+# 训练规模
+epochs: 100
+imgsz: 640
+batch: 8
+device: cpu
+workers: 4
+patience: 30
+seed: 42
+cache: false
+
+# ---- 增强（论文里要写的就是这一段）----
+mosaic: 1.0
+close_mosaic: 10
+hsv_h: 0.015
+hsv_s: 0.7
+hsv_v: 0.4
+scale: 0.5
+translate: 0.1
+fliplr: 0.5
+flipud: 0.0
+degrees: 0.0
+shear: 0.0
+perspective: 0.0
+mixup: 0.0
+copy_paste: 0.0
+
+# 优化器
+optimizer: auto
+lr0: 0.01
+lrf: 0.01
+momentum: 0.937
+weight_decay: 0.0005
+warmup_epochs: 3.0
+cos_lr: false
+
+# 输出（自动生成混淆矩阵、PR 曲线、loss 曲线，论文可直接用）
+plots: true
+save: true
+val: true
+verbose: true

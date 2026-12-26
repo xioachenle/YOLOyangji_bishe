@@ -1,0 +1,38 @@
+{% extends 'base.html' %}{% from 'panels.html' import chart as plot,cards %}
+{% macro weigh(w=None) %}<dialog id="weight{{w.id if w else 0}}"><div class="heading"><h2>{{b.name}} · {{'编辑' if w else '新增'}}称重</h2><button class="square" data-close aria-label="关闭">{{icon('x')}}</button></div><form method="post" action="/growth/{{b.id}}" class="stack">
+{% if w %}<input type="hidden" name="id" value="{{w.id}}">{% endif %}
+<label>称重日期<input type="date" name="day" required min="{{b.entered}}" max="{{b.ended or today}}" value="{{w.day if w else b.ended or today}}"></label>
+<label>逐只抽样体重（克）<textarea name="weights" required placeholder="例：580，600，625">{{w.weights|join('，') if w else ''}}</textarea></label>
+<p>每个批次每天保存一条记录，同日追加样本请编辑原记录。支持逗号、空格或换行分隔。</p>
+<label>观察备注<input name="note" maxlength="400" value="{{w.note if w else ''}}"></label><button class="primary">保存称重</button></form></dialog>{% endmacro %}
+{% block content %}{% if not b %}<article>{{empty('需要先建立养殖批次','/batches','管理批次')}}</article>{% else %}
+<div class="sectionbar"><select id="area" class="tight" aria-label="选择批次">{% for x in areas %}<option value="{{x.id}}" {{'selected' if x.id==b.id}}>{{x.zone}} · {{x.name}}{{'（已结束）' if x.ended}}</option>{% endfor %}</select>
+<div class="row wrap"><a class="btn" href="/forecast?batch={{b.id}}">趋势预测与回测</a>{{export()}}{% if manage %}<button data-open="weight0" class="primary">{{icon('plus')}}新增称重</button>{% endif %}</div></div>{% if manage %}{{weigh()}}{% endif %}
+{{cards([('最近抽样均重',b.readings[-1].avg if b.readings else none,'g','scale'),('拟合日增重',result.gain,'g/天','sprout'),('7 天后预测均重',result.week,'g','calendar-days'),('14 天后预测均重',result.fortnight,'g','chart-column')])}}
+{% if b.readings %}<div class="grid widegrid"><article><div class="heading"><div><div class="eyebrow no-rule">日龄与平均体重 · 抽样</div><h2>生长曲线与短期预测</h2></div><a class="link" href="/health?batch={{b.id}}">健康评估</a></div>
+{{plot(chart)}}<p>横轴为日龄（天），纵轴为抽样平均体重（g）。虚线表示目标或外推值，预测以最近称重日为起点。</p></article>
+<article><div class="eyebrow no-rule">怎么算出来的</div><h2>预测依据</h2>
+<div class="fact">最近称重<b>{{b.readings[-1].day}}</b></div><div class="fact">本场目标均重<b>{{cfg.goal}} g</b></div>
+{% if b.ended %}<p>批次已结束，仅显示历史数据。</p>{% elif result.gain==none %}<p>至少需要 3 个不同日期的称重记录。</p>{% else %}
+<div class="fact">参与拟合的抽样<b>最近 {{result.count}} 次</b></div>
+<div class="fact">预计达标<b>{{result.eta or '尚无法确定'}}</b></div>
+<div class="fact">滚动回测 MAE<b>{{result.mae|string+' g' if result.mae!=none else '—'}}</b></div>
+{% if result.week %}<div class="fact">预测日期<b>{{result.dates[0].strftime('%m-%d')}} / {{result.dates[1].strftime('%m-%d')}}</b></div>
+<p>{{'已有预测日到期，请补充称重。' if result.dates[0]<=today}}抽样并非固定个体，线性外推仅供短期管理参考。</p>
+{% else %}<p>外推均重出现非正值，已暂停预测。</p>{% endif %}{% endif %}</article></div>{% endif %}
+{% if b.readings|length>=2 %}
+<article class="review-strip {{'attention' if series.streak}}">
+<div><div class="line"><h2>{{series.alert or series.states[-1]}}</h2>{{tag('已结束','blue') if b.ended}}{{tag('含模拟称重','gold') if series.simulated}}</div>
+<p>{{b.readings[-2].day}} 至 {{b.readings[-1].day}} · {{series.means[-2]}} → {{series.means[-1]}} g · 区间参考 {{series.refs[-1]}} g</p>
+{% if series.streak %}<p>连续 {{series.streak}} 个区间低于本场目标。{% if not b.ended %}请核对抽样数量、个体组成和称重条件。{% if series.alert %}<a class="link" href="/warnings">查看预警</a>{% endif %}{% endif %}</p>{% endif %}</div>
+<div><strong>{{series.changes[-1]}} g/天</strong><p>最低目标 {{cfg.min_gain}} g/天</p></div></article>
+{% endif %}
+<article><div class="heading"><h2>称重明细</h2><span class="muted">{{b.readings|length}} 次抽样</span></div>
+<div class="scroll detail-list" tabindex="0"><table><thead><tr>{% for s in ['称重日期','日龄','样本数','均重 (g)','范围 (g)','变化 (g/天)','参考 (g)','区间结论','备注','操作'] %}<th>{{s}}</th>{% endfor %}</tr></thead>
+<tbody>{% for w in b.readings|reverse %}<tr><td>{{w.day}} {{tag('模拟','blue') if w.demo}}</td><td>{{b.days(w.day)}}</td><td>{{w.weights|length}}</td><td>{{w.avg}}</td><td>{{w.weights|min}} – {{w.weights|max}}</td><td>{{series.changes[loop.revindex0] if loop.revindex0 else '—'}}</td><td>{{series.refs[loop.revindex0] or '—'}}</td>{% set status=series.states[loop.revindex0] %}<td>{{tag(status,{'均重下降':'red','低于目标':'gold','首次抽样':'blue'}.get(status,'green'))}}</td><td>{{w.note}}</td>
+<td>{% if manage %}<div class="row"><button class="link plain" data-open="weight{{w.id}}">编辑</button><form method="post" action="/growth/{{b.id}}" data-confirm="确定删除该次称重？"><input type="hidden" name="id" value="{{w.id}}"><button class="plain danger" name="delete" value="1">删除</button></form></div>{% else %}只读{% endif %}</td></tr>{% endfor %}</tbody></table></div></article>
+{% for w in b.readings if manage %}{{weigh(w)}}{% endfor %}
+<article><div class="heading"><h2>体重变化与区间参考</h2><span>{{b.breed}}　{{b.entered}} 入栏　{{b.days()}} 日龄</span></div>
+{% if b.readings %}{{plot(dict(labels=series.labels,numeric=true,series={'抽样均重 (g)':series.means,'本场区间参考 (g)':series.refs}))}}{% else %}{{empty('暂无称重数据')}}{% endif %}
+<p>横轴为日龄（天）。本场区间参考 = 上次均重 + {{cfg.min_gain}} g/天 × 间隔天数，按当前设置重算，仅供本场管理。抽样个体可能不同，均重下降时提醒复称，连续两个区间低于目标时提醒增重偏慢。</p></article>
+{% endif %}{% endblock %}

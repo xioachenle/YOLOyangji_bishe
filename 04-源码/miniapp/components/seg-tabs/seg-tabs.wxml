@@ -1,0 +1,7 @@
+<view class="seg {{size === 'small' ? 'seg-sm' : ''}}">
+  <view class="seg-thumb" style="width: calc((100% - 12rpx) / {{items.length || 1}}); transform: translateX({{index * 100}}%);"></view>
+  <view class="seg-item {{index === i ? 'on' : ''}}" wx:for="{{items}}" wx:for-index="i" wx:key="key" data-index="{{i}}" bindtap="tap">
+    <text class="seg-label">{{item.label}}</text>
+    <text class="seg-n" wx:if="{{item.n !== undefined && item.n !== null}}">{{item.n}}</text>
+  </view>
+</view>

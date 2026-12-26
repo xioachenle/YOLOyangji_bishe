@@ -1,0 +1,45 @@
+<view class="page">
+  <skeleton wx:if="{{loading && !list.length}}" rows="{{3}}" />
+  <view class="error-box" wx:if="{{error}}" bindtap="refresh">{{error}}（点此重试）</view>
+
+  <view class="card rise" wx:if="{{!loading && !list.length && !error}}">
+    <view class="empty">
+      <view class="empty-art">批</view>
+      <view class="empty-title">还没有养殖批次</view>
+      <view class="small">批次新建、编辑与品种信息维护请在网页端“养殖批次”办理；新增后手机端会自动同步。</view>
+    </view>
+  </view>
+
+  <view class="card rise" wx:for="{{list}}" wx:key="id" style="animation-delay: {{index < 6 ? index * 70 : 420}}ms">
+    <view class="row between gap12">
+      <view class="grow">
+        <view class="row gap8 wrap">
+          <text class="h2">{{item.name}}</text>
+          <view class="tag {{item.ended ? 'tag-muted' : 'tag-ok'}}">{{item.ended ? '已结束' : '在养'}}</view>
+        </view>
+        <view class="tiny mt8">{{item.zone}} · {{item.breed}} · {{item.entered}} 入栏 · 入栏 {{item.size}} 只</view>
+      </view>
+      <view class="score {{item.scoreTone}}">
+        <view class="score-v num">{{item.scoreText}}</view>
+        <view class="score-l">管理评分</view>
+      </view>
+    </view>
+
+    <view class="fact-grid mt16">
+      <view class="fact"><view class="fact-v num">{{item.days}}<text class="fact-u">天</text></view><view class="fact-l">当前日龄</view></view>
+      <view class="fact"><view class="fact-v num">{{item.rateText}}</view><view class="fact-l">30 天健康率</view></view>
+      <view class="fact"><view class="fact-v num">{{item.avgText}}<text class="fact-u">g</text></view><view class="fact-l">最近均重</view></view>
+      <view class="fact"><view class="fact-v num {{item.pending ? 'ochre' : ''}}">{{item.pending}}<text class="fact-u">条</text></view><view class="fact-l">未结告警</view></view>
+    </view>
+
+    <view class="tiny mt16">近 30 天：巡检检出 {{item.total}} 只次（疑似 {{item.sick}}）· 称重 {{item.samples}} 次{{item.simulated ? ' · 含模拟数据' : ''}}</view>
+    <view class="tip-box mt16" wx:if="{{item.tip}}">{{item.tip}}</view>
+
+    <view class="row gap16 mt24">
+      <button class="btn btn-ghost btn-sm grow" hover-class="btn-hover" data-id="{{item.id}}" bindtap="goGrowth">生长档案</button>
+      <button class="btn btn-primary btn-sm grow" hover-class="btn-hover" data-id="{{item.id}}" bindtap="goDetect" disabled="{{item.ended}}">{{item.ended ? '批次已结束' : '去检测'}}</button>
+    </view>
+  </view>
+
+  <view class="footer-note"><view>管理评分为外观健康率、区间增重达标比例、环境合格率、告警办结比例的加权演示规则，</view><view>阈值与权重可在网页端“检测参数配置”调整。</view></view>
+</view>

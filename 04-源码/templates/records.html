@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block content %}<article><div class="heading"><h2>巡检记录</h2><div class="row wrap">{{export()}}<a class="btn primary" href="/detect">{{icon('plus')}}新增检测</a></div></div>
+{{fields(areas)}}{{records(rows)}}{{pagebar(page.page,page.pages,page.total)}}</article>{% endblock %}

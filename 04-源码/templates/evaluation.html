@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block content %}
+<div class="sectionbar"><div class="eval-tabs" role="navigation" aria-label="实验阶段">
+{% for key,label in [('history','历史验证'),('models','模型对比'),('baseline','实拍基准'),('replay','优化回放')] %}
+<a href="?section={{key}}" {% if section==key %}aria-current="page"{% endif %}>{{label}}</a>{% endfor %}</div>
+{% if section!='history' %}{{export('导出模型对比' if section=='models' else '导出视频对比')}}{% endif %}</div>
+{% if section!='history' %}{% include 'experiments.html' %}{% else %}
+<p>历史重建验证集 · 训练清单不完整，部分高相似图片存在跨集风险。请在模型对比中查看重新划分的样本与外部留出结果。</p>
+<div class="sectionbar"><h2>离线验证结果</h2><span class="muted">{{base.images}} 张验证图片 · {{base.gt}} 个真实标注框</span></div>
+<div class="metrics">{% for name,n,tone,ic in [('检测器 mAP@50',data.detector.best.map50,'green','scan'),('分类器 Top-1',data.classifier.top1,'blue','list-checks'),('端到端检出率',base.det_recall,'gold','scan-eye'),('病鸡召回率',base.sick_recall,'red','heart-pulse')] %}<article class="metric {{tone}}"><div class="row"><span class="tile">{{icon(ic)}}</span>{{name}}</div><strong>{{'%.2f'|format(n*100)}}<small>%</small></strong></article>{% endfor %}</div>
+<div class="grid"><article><h2>检测器训练曲线</h2><div class="chart" data-chart="train"></div></article><article><h2>病鸡概率阈值对比</h2><div class="chart" data-chart="sweep"></div></article></div>
+<article><div class="heading"><h2>方案对比</h2>{{tag('离线评估阈值 '+base.thr|string)}}</div>
+<div class="scroll"><table><thead><tr><th>方案</th><th>病鸡阈值</th><th>检出率</th><th>匹配后分类准确率</th><th>病鸡召回率</th><th>健康误报</th><th>误报率</th></tr></thead><tbody>
+{% for row in [data.e2e.single_stage]+sweep %}<tr><td>{{'单阶段' if loop.first else '两阶段'}} {{tag('评估基准') if row==base}}</td><td>{{row.thr|default('—')}}</td>{% for key in ['det_recall','cls_acc','sick_recall'] %}<td>{{'%.2f'|format(100*row[key])}}%</td>{% endfor %}<td>{{row.fp_sick}} / {{row.healthy_total}}</td><td>{{'%.2f'|format(row.fp_rate*100)}}%</td></tr>{% endfor %}</tbody></table></div><p>本场推理阈值 {{cfg.threshold}}。指标来自保存的验证集评估文件，配置变更不会重新训练或重算离线指标。目标框的检测置信度与健康分类的病鸡概率阈值分别控制两个阶段。</p></article>
+<div class="grid">{% for f,n in [('det','检测器'),('cls','分类器')] %}<article><h2>{{n}}混淆矩阵</h2><img class="fit" loading="lazy" src="/static/eval/{{f}}_confusion.png" alt="{{n}}混淆矩阵"></article>{% endfor %}</div>
+<script id="data" type="application/json">{{dict(thr_sweep=sweep,curve=data.detector.curve)|tojson}}</script>
+{% endif %}{% endblock %}

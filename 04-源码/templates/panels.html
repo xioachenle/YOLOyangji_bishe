@@ -1,0 +1,5 @@
+{% from 'ui.html' import icon,tag,empty with context %}
+{% macro select_batch(areas,b) %}<select id="area" aria-label="选择批次">{% for x in areas %}<option value="{{x.id}}" {{'selected' if b==x}}>{{x.zone}} · {{x.name}}{{'（已结束）' if x.ended}}</option>{% endfor %}</select>{% endmacro %}
+{% macro chart(obj) %}<div class="chart" data-plot='{{obj|tojson}}'></div>{% endmacro %}
+{% macro cards(items) %}<div class="metrics">{% for label,value,unit,symbol in items %}<article class="metric {{['green','blue','gold','red'][loop.index0%4]}}"><div class="row"><span class="tile">{{icon(symbol,19)}}</span>{{label}}</div><strong>{{value if value!=none else '—'}}<small>{{unit}}</small></strong></article>{% endfor %}</div>{% endmacro %}
+{% macro columns(head) %}<thead><tr>{% for s in head %}<th>{{s}}</th>{% endfor %}</tr></thead>{% endmacro %}

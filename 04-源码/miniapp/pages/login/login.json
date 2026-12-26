@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "青禾牧场 · 登录",
+  "usingComponents": {
+    "seg-tabs": "/components/seg-tabs/seg-tabs"
+  }
+}

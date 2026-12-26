@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="sectionbar"><div><h2>意见反馈</h2><p class="muted">使用中遇到问题、发现识别不准确，或希望增加什么功能，都可以告诉平台管理员。</p></div></div>
+<div class="grid widegrid">
+<article><div class="heading"><h2>提交反馈</h2></div>
+<form method="post" action="/feedback" class="stack">
+<label>反馈类型<select name="category">{% for k,v in kinds.items() %}<option value="{{k}}">{{v}}</option>{% endfor %}</select></label>
+<label>标题<input name="title" required maxlength="80" placeholder="用一句话说明问题或建议"></label>
+<label>详细说明<textarea name="body" required maxlength="1000" rows="5" placeholder="请描述具体场景、操作步骤或希望改进的地方"></textarea></label>
+<label>联系方式<input name="contact" maxlength="60" placeholder="选填，如 手机号 / 微信 / 邮箱"></label>
+<button class="primary">{{icon('send',15)}}提交反馈</button></form>
+<p class="muted">反馈提交后由平台管理员处理，回复会显示在右侧列表中；识别准确度问题建议同时记录对应巡检编号。</p></article>
+<article><div class="heading"><h2>我的反馈 · {{rows|length}} 条</h2></div>
+{% if rows %}{% for f in rows %}<div class="signal"><span>{{tag(status.get(f.status,f.status),{'pending':'gold','working':'blue','resolved':'green','closed':'gray'}.get(f.status,'gray'))}}</span>
+<div><b>{{f.title}}</b><p>{{f.body}}</p>
+{% if f.reply %}<div class="advice">{{icon('message-circle',17)}}<span><b>平台回复（{{f.replied_by or '平台管理员'}} · {{f.replied_at.strftime('%m-%d %H:%M') if f.replied_at else ''}}）：</b>{{f.reply}}</span></div>{% endif %}
+<small class="sub">{{kinds.get(f.category,f.category)}} · 提交于 {{f.created.strftime('%Y-%m-%d %H:%M')}}</small></div></div>{% endfor %}
+{% else %}{{empty('还没有提交过反馈')}}{% endif %}</article></div>
+{% endblock %}

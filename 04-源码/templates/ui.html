@@ -1,0 +1,19 @@
+{% macro icon(name,s=19) %}<i data-lucide="{{name}}" width="{{s}}" height="{{s}}" aria-hidden="true"></i>{% endmacro %}
+{% macro tag(text,color='') %}<span class="tag {{color}}">{{text}}</span>{% endmacro %}
+{% macro empty(msg='暂无记录',url='',action='开始检测') %}<div class="empty">{{icon('inbox',36)}}<p>{{msg}}</p>{% if url %}<a class="btn" href="{{url}}">{{action}}</a>{% endif %}</div>{% endmacro %}
+{% macro pagebar(n,total,count) %}<div class="pager"><span>共 {{count}} 条</span><div class="row">{% if n>1 %}<a class="btn" href="?{{dict(request.args,page=n-1)|urlencode}}">上一页</a>{% endif %}<b>{{n}} / {{[1,total]|max}}</b>{% if n<total %}<a class="btn" href="?{{dict(request.args,page=n+1)|urlencode}}">下一页</a>{% endif %}</div></div>{% endmacro %}
+{% macro export(text='导出 Excel') %}<a class="btn" href="?{{dict(request.args,export=1)|urlencode}}">{{icon('download',16)}}{{text}}</a>{% endmacro %}
+{% macro fields(areas,alerts=False) %}
+{% set p=request.args %}
+<form class="filters" method="get">
+<label>养殖批次<select name="batch"><option value="">全部批次</option>{% for b in areas %}<option value="{{b.id}}" {{'selected' if p.batch==b.id|string}}>{{b.zone}} · {{b.name}}</option>{% endfor %}</select></label>
+{% if alerts %}{% set options=[('state','处置状态',status),('level','告警级别',{'high':'严重','low':'一般'})] %}
+{% else %}{% set options=[('kind','媒体类型',kinds),('result','识别结果',{'ok':'健康','bad':'疑似异常','empty':'未检出'}),('source','数据来源',{'demo':'演示','real':'自主检测'})] %}{% endif %}
+{% for name,label,items in options %}<label>{{label}}<select name="{{name}}"><option value="">全部</option>{% for k,v in items.items() %}<option value="{{k}}" {{'selected' if p.get(name)==k}}>{{v}}</option>{% endfor %}</select></label>{% endfor %}
+<label>起始日期<input type="date" name="start" value="{{p.start}}"></label><label>截止日期<input type="date" name="end" value="{{p.end}}"></label><label>文件名<input name="q" placeholder="搜索文件名" value="{{p.q}}"></label>
+<button class="primary">{{icon('search',16)}}查询</button><a class="btn" href="{{request.path}}">重置</a></form>
+{% endmacro %}
+{% macro records(rows,compact=False) %}
+{% if rows %}<div class="scroll"><table><thead><tr><th>巡检文件</th><th>养殖批次</th><th>检测时间</th>{% if not compact %}<th>方案</th><th>目标数</th><th>健康</th><th>疑似异常</th>{% endif %}<th>健康率</th><th>结果</th><th></th></tr></thead>
+<tbody>{% for x in rows %}<tr><td><a class="file" href="/record/{{x.id}}"><img loading="lazy" src="/media/{{x.id}}/thumb" alt=""><span>{{x.name}}<small>{{kinds[x.kind]}}{{' · 演示' if x.demo}}</small></span></a></td><td>{{x.batch.name if x.batch else '未关联'}}</td><td>{{x.at.strftime('%m-%d %H:%M' if compact else '%Y-%m-%d %H:%M')}}</td>{% if not compact %}<td>{{x.scheme}}</td><td>{{x.total}}</td><td>{{x.healthy}}</td><td>{{x.sick}}</td>{% endif %}<td>{{x.rate|string+'%' if x.total else '—'}}</td><td>{{tag('疑似异常','red') if x.sick else tag('健康') if x.total else tag('未检出','gray')}}</td><td><a class="link" href="/record/{{x.id}}">详情</a></td></tr>{% endfor %}</tbody></table></div>
+{% else %}{{empty('没有匹配的巡检记录','/detect')}}{% endif %}{% endmacro %}

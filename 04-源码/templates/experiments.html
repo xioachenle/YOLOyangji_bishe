@@ -1,0 +1,40 @@
+{% from 'panels.html' import cards,columns,chart %}
+{% if section=='models' %}
+{% set fixed=data.models|selectattr('group','equalto','常规验证')|selectattr('mode','equalto','固定')|list %}
+<article>
+<div class="heading"><h2>第三阶段 · 常规验证</h2>{{tag('159 张 · 463 框','blue')}}</div>
+<p>现用 B 默认阈值为 0.15，本场当前设置为 {{cfg.threshold}}。表中两阶段方案固定使用 0.15，单阶段 A 无分类阈值。指标来自离线实验，调整本场参数后保持不变。</p>
+<div class="scroll detail-list" tabindex="0"><table>{{columns(['方案','定位 AP50','异常命中','异常召回率','健康误报','额外异常框','异常 F1','CPU 毫秒/图'])}}<tbody>
+{% for r in fixed %}<tr><td><b>{{r.code}}</b>　{{r.name}} {{tag('现用') if r.code=='B'}}</td>
+<td>{{'%.2f%%'|format(r.ap*100)}}</td><td>{{r.hit}} / {{r.sick}}</td><td>{{'%.2f%%'|format(r.recall*100)}}</td>
+<td>{{r.fp}} / {{r.healthy}}</td><td>{{r.extra}}</td><td>{{'%.2f%%'|format(r.f1*100)}}</td><td>{{r.ms}}</td></tr>{% endfor %}
+</tbody></table></div><p>健康误报按匹配到的健康标注统计，未匹配任何标注的异常预测单列为额外异常框。20 张常规验证图涉及历史训练清单，另列排除相关相似组后的结果。</p>
+</article>
+<article><div class="heading"><h2>现用方案与候选方案</h2>{{tag('D3 未部署','gold')}}</div>
+<p>比较现用 B、仅调整阈值的 B 和验证选出的 D3。混合观察样本与常规验证有重叠，各组分别统计。</p>
+<div class="scroll detail-list" tabindex="0"><table>{{columns(['数据范围','图片','方案','分类阈值','异常命中','健康误报','额外异常框'])}}<tbody>
+{% for group in ['常规验证','排除历史训练组','混合观察','外部留出'] %}
+{% for r in data.models if r.group==group and (r.code=='B' or (r.code=='D3' and r.mode=='验证选阈')) %}
+<tr><td>{{group}}</td><td>{{r.images}}</td><td>{{r.code}}</td><td>{{r.threshold}}</td><td>{{r.hit}} / {{r.sick}}</td><td>{{r.fp}} / {{r.healthy}}</td><td>{{r.extra}}</td></tr>
+{% endfor %}{% endfor %}</tbody></table></div>
+<p>外部留出仅含 40 张带框图。B 和 D3 在该组均只命中 3 / 20 个异常目标。来源标签缺少专业确诊依据，结果仅用于外观筛查研究。</p></article>
+{% else %}
+{% set t=data.totals %}{% set clips=data.clips %}{% set replay=section=='replay' %}
+{% if replay %}
+{{cards([('原同号间断',t.old,'次','history'),('续跟后间断',t.new,'次','route'),('间断减少',t.reduction,'%','trending-down'),('疑似静物',t.static,'条','scan-eye')])}}
+<article><div class="heading"><h2>第五阶段 · 同号间断对比</h2>{{tag('同批视频开发回放','gold')}}</div>
+{{chart(dict(labels=clips|map(attribute='code')|list,bars=true,series={'原流程 (次)':clips|map(attribute='old')|list,'短时续跟 (次)':clips|map(attribute='new')|list}))}}
+<p>按片累计编号从 {{t.ids}} 增至 {{t.ids2}}。同号间断记录同一编号消失后再次出现的次数。缺少逐帧身份标注，无法据此推算换号率或识别准确率。</p></article>
+<article><h2>续跟与低位移复核</h2>
+<p>{{t.low2}} 条低位移轨迹中，{{t.low2-t.static}} 条待回看，{{t.static}} 条标为疑似静物。仍有 2 条料桶误报，原先可见鸡只的 2 条提示未再达标。仅 {{data.retested|join('、')}} 另经系统入口复跑。</p>
+<div class="scroll detail-list" tabindex="0"><table>{{columns(['片段','原间断','新间断','原编号数','新编号数','续跟点','新低位移','疑似静物'])}}<tbody>
+{% for r in clips %}<tr><td>{{r.code}}</td><td>{{r.old}}</td><td>{{r.new}}</td><td>{{r.ids}}</td><td>{{r.ids2}}</td><td>{{r.weak}}</td><td>{{r.low2}}</td><td>{{r.static}}</td></tr>{% endfor %}
+</tbody></table></div></article>
+{% else %}
+{{cards([('第三方实拍',clips|length,'段','video'),('解码帧',t.frames,'帧','film'),('跟踪采样',t.samples,'帧','scan'),('原帧处理速度',t.fps,'帧/秒','timer')])}}
+<article><div class="heading"><h2>第四阶段 · 原流程实测</h2>{{tag('两阶段 B + ByteTrack','blue')}}</div>
+<p>CPU 核心流程计时，不含绘制和成片编码。按片累计 {{t.ids}} 个轨迹编号、{{t.old}} 次同号间断。编号可能重复或变化，无法直接换算为鸡只数量。</p>
+<div class="scroll detail-list" tabindex="0"><table>{{columns(['片段','时长 (秒)','解码帧','采样帧','原帧/秒','编号数','同号间断','低位移'])}}<tbody>
+{% for r in clips %}<tr><td>{{r.code}}</td><td>{{r.seconds}}</td><td>{{r.frames}}</td><td>{{r.samples}}</td><td>{{r.fps}}</td><td>{{r.ids}}</td><td>{{r.old}}</td><td>{{r.low}}</td></tr>{% endfor %}
+</tbody></table></div><p>低位移达到 5 秒的 {{t.low}} 条轨迹中，抽查可见鸡只 38 条、明显非鸡 8 条、难判 1 条。素材含鸡舍，缺少真实身份和健康标注。历史回放的编号可能与新流程不同。</p></article>
+{% endif %}{% endif %}

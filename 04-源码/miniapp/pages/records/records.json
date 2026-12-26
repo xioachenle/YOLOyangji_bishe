@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "检测记录",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "seg-tabs": "/components/seg-tabs/seg-tabs",
+    "skeleton": "/components/skeleton/skeleton",
+    "fade-img": "/components/fade-img/fade-img"
+  }
+}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% from 'panels.html' import columns %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">HANDBOOK / 养殖手册管理</div><h2 class="display page-title">把经验写成册，让每位场主随手可查。</h2><p class="lede">管理用户端“养殖手册”的文章：新增、编辑、上下架或删除。内容仅供参考，请保留“不能替代执业兽医诊断”的安全提示与用药休药期提醒。</p></div></div>
+<div class="grid widegrid">
+<article class="stack"><div class="heading"><h2>{{'编辑文章' if edit else '新增文章'}}</h2>{% if edit %}<a class="btn" href="/admin/handbook">取消编辑</a>{% endif %}</div>
+<form method="post" class="stack">
+{% if edit %}<input type="hidden" name="op" value="update"><input type="hidden" name="id" value="{{edit.id}}">{% else %}<input type="hidden" name="op" value="create">{% endif %}
+<label>标题<input name="title" required maxlength="100" value="{{edit.title if edit else ''}}" placeholder="例如：雨季鸡舍防潮与球虫防控"></label>
+<div class="pair"><label>分类<select name="category">{% for c in cats %}<option value="{{c.key}}" {{'selected' if edit and edit.category==c.key}}>{{c.name}}</option>{% endfor %}</select></label>
+<label>阅读时长（分钟）<input type="number" name="minutes" min="1" max="60" required value="{{edit.minutes if edit else 4}}"></label></div>
+<label>摘要<input name="summary" maxlength="400" value="{{edit.summary if edit else ''}}" placeholder="一两句话概括本文要点"></label>
+<div class="pair"><label>标签<input name="tags" maxlength="120" value="{{edit.tags|join('、') if edit and edit.tags else ''}}" placeholder="用顿号或逗号分隔，如 雨季、消毒"></label>
+<label>更新日期<input name="updated" maxlength="20" value="{{edit.updated if edit else today.isoformat()}}" placeholder="YYYY-MM-DD"></label></div>
+<label>正文（轻量标记：<code>## 小标题</code> 新章节；<code>- 要点</code> 列表；<code>| 表格 |</code> 每行一条；其余每行一段）<textarea name="body" required maxlength="20000" rows="16" class="mono-input">{{edit_text}}</textarea></label>
+<div class="pair"><label>照护小贴士（选填）<textarea name="tip" maxlength="500" rows="2" placeholder="温暖、可执行的小提示">{{edit.tip if edit and edit.tip else ''}}</textarea></label>
+<label>安全提示（选填）<textarea name="warn" maxlength="600" rows="2" placeholder="用药红线、就医或上报提醒">{{edit.warn if edit and edit.warn else ''}}</textarea></label></div>
+<label>参考依据（每行一条：名称 | 链接）<textarea name="refs" maxlength="3000" rows="3" placeholder="农业农村部公告第 278 号 | https://...">{{edit_refs}}</textarea></label>
+<div class="line"><label class="check"><input type="checkbox" name="active" value="1" {{'checked' if not edit or edit.active}}>上架显示</label></div>
+<button class="primary">{{icon('book-open',16)}}{{'保存修改' if edit else '保存并上架'}}</button>
+</form>
+<p class="muted">新文章默认排在手册文章列表末尾；上架后用户端立即生效，阅读量会持续累计。</p></article>
+<article><div class="heading"><h2>手册文章 · {{rows|length}} 篇</h2><span class="muted">上架中的排在前面</span></div>
+{% for a in rows %}{% set catname=(cats|selectattr('key','equalto',a.category)|map(attribute='name')|first) or a.category %}
+<div class="article-row">
+ <div class="ar-head"><h3>{{a.title}}</h3>{{tag('上架中','green') if a.active else tag('已下架','gray')}}</div>
+ <p>{{a.summary|truncate(58,true,'…') if a.summary else '暂无摘要'}}</p>
+ <p class="muted">{{catname}} · 阅读 {{a.views}} 次 · 更新于 {{a.updated or '—'}}</p>
+ <div class="line"><a class="link" href="/admin/handbook?edit={{a.id}}">编辑</a>
+ <form method="post"><input type="hidden" name="op" value="toggle"><input type="hidden" name="id" value="{{a.id}}"><button class="link">{{'下架' if a.active else '上架'}}</button></form>
+ <form method="post" data-confirm="确认删除「{{a.title}}」？"><input type="hidden" name="op" value="delete"><input type="hidden" name="id" value="{{a.id}}"><button class="link danger">删除</button></form></div>
+</div>{% endfor %}</article></div>
+{% endblock %}

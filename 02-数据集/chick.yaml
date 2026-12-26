@@ -1,0 +1,17 @@
+# YOLOv8 数据集配置 —— 散养鸡检测
+# 路径写法：Windows 下用正斜杠或双反斜杠
+path: D:/毕业设计/dataset
+train: images/train
+val: images/val
+test: images/test
+
+# 类别（顺序必须与标注时的 class id 一致，0 开始）
+# 【待定】按论文方案确认后修改，改这里要同步改 names 顺序，已标注数据需重标
+names:
+  0: healthy_chicken   # 健康鸡
+  1: sick_chicken      # 病鸡（要求样本 >= 300 张）
+
+# 说明：
+# 1. 标签格式 YOLO：每行 "class cx cy w h"，坐标为归一化 0~1
+# 2. 一张图可有多行（多只鸡 / 遮挡样本里两类同框）
+# 3. 图片与标签同名同目录层级：images/train/x.jpg <-> labels/train/x.txt

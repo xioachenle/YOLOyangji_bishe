@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block content %}<div class="grid widegrid">
+<article class="stack"><div class="heading"><h2>现场画面</h2>{{tag('摄像头','blue')}}</div>
+<div class="stage"><video id="stream" muted autoplay playsinline hidden></video><img id="output" alt="摄像头识别画面" hidden><div id="idle" class="empty">{{icon('video',45)}}<p>点击开启摄像头，允许浏览器访问本机摄像头</p></div></div>
+<div class="line"><button class="primary" id="start">{{icon('video',16)}}开启摄像头</button><button id="replay">{{icon('play',16)}}演示视频</button><button id="capture" disabled>保存当前帧并检测</button><button id="stop" disabled>停止</button></div>
+<p>无摄像头时可播放由照片平移生成的演示片段。演示视频与现场摄像头分开标记。</p><p>实时预览不存档。点击保存后，对当前画面进行检测，写入记录并按结果生成告警。</p>
+<div class="hint" id="progress" role="status"></div><div id="outcomes" class="stack"></div>
+</article>
+<div class="stack"><article class="stack"><h2>检测参数</h2><form id="settings" class="stack">
+<label>养殖批次<select name="batch"><option value="">暂不关联</option>{% for b in areas %}<option value="{{b.id}}" {{'selected' if request.args.batch==b.id|string}}>{{b.zone}} · {{b.name}}</option>{% endfor %}</select></label>
+{% if admin %}<label>识别方案<select name="mode"><option value="two">两阶段 · 检测 + 健康分类</option><option value="single" {{'selected' if cfg.mode=='single'}}>单阶段 · 直接分类检测</option></select></label>
+<label>目标置信度 <output>{{cfg.conf}}</output><input name="conf" type="range" min="0.05" max="0.90" step="0.01" value="{{cfg.conf}}" oninput="this.previousElementSibling.value=Number(this.value).toFixed(2)"></label>
+{% else %}<p>沿用本场{{'两阶段' if cfg.mode=='two' else '单阶段'}}方案，置信度 {{cfg.conf}}，视频上限 {{cfg.limit}} 帧。</p>{% endif %}<p>两阶段病鸡判定阈值为 {{cfg.threshold}}。首次推理需加载本地模型，请稍候。</p></form></article>
+<a class="btn" href="/records?kind=camera">查看留存的摄像头记录</a><a class="btn" data-softnav href="/detect">改用图片或视频检测</a></div></div>
+<script defer src="{{asset('detect.js')}}"></script><script defer src="{{asset('softnav.js')}}"></script>{% endblock %}
+
+

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% from 'panels.html' import columns %}
+{% block content %}
+{% if request.path=='/logs' %}
+<article><div class="heading"><div class="line"><h2>本场操作记录</h2><div class="tabs"><a class="{{'on' if request.args.get('type')!='all'}}" href="/logs">操作记录</a><a class="{{'on' if request.args.get('type')=='all'}}" href="/logs?type=all">含页面浏览</a></div></div><form class="line"><input type="hidden" name="type" value="{{request.args.get('type','')}}"><input class="tight" name="q" placeholder="按登录账号查询" value="{{request.args.q}}"><button>查询</button></form></div>
+<div class="scroll"><table>{{columns(['时间','操作人','操作','对象'])}}<tbody>{% for x in page.items %}<tr><td>{{x.at.strftime('%Y-%m-%d %H:%M:%S')}}</td><td>{{x.actor}}</td><td>{{x.action}}</td><td>{{x.resource}}</td></tr>{% endfor %}</tbody></table></div>{{pagebar(page.page,page.pages,page.total)}}</article>
+{% else %}
+<form method="post" class="stack"><div class="sectionbar"><p class="muted">适用于本场所有成员。以下阈值为演示初值，可按品种和日龄调整。</p><button class="primary">保存全部配置</button></div><div class="grid">
+{% for title,keys in [('检测默认值',['conf','threshold']),('生长与巡检',['min_gain','goal','gap','risk']),('环境预警范围',['low','high','wet','gas','carbon']),('综合评分权重',['appearance','growth','environment','follow'])] %}
+<article class="stack"><h2>{{title}}</h2><div class="pair">
+{% if loop.first %}<label>模型方案<select name="mode"><option value="two">两阶段 + 跟踪</option><option value="single" {{'selected' if cfg.mode=='single'}}>单阶段</option></select></label><label>视频处理帧数<select name="limit">{% for n in [150,300,600] %}<option {{'selected' if n==cfg.limit}}>{{n}}</option>{% endfor %}</select></label>{% endif %}
+{% for key in keys %}{% set label,low,high=bounds[key] %}<label>{{label}}<input type="number" required min="{{low}}" max="{{high}}" name="{{key}}" step="{{0.01 if key in ['conf','threshold'] else 1}}" value="{{cfg[key]}}"></label>{% endfor %}</div>
+{% if loop.last %}<p>按可用维度权重之和折算为百分制。修改配置会重新计算历史数据的管理评分。</p>{% endif %}</article>{% endfor %}</div></form>
+<form method="post" data-confirm="确认将本场参数恢复为初始值？"><button name="reset" value="1">恢复默认参数</button></form>
+{% endif %}{% endblock %}

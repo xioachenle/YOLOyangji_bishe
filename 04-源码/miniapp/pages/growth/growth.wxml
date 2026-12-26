@@ -1,0 +1,100 @@
+<view class="page">
+  <skeleton wx:if="{{loading && !batch}}" rows="{{2}}" />
+  <view class="error-box" wx:if="{{error}}" bindtap="refresh">{{error}}（点此重试）</view>
+
+  <view class="card rise" wx:if="{{areas.length}}">
+    <view class="eyebrow">选择批次</view>
+    <picker class="mt16" mode="selector" range="{{areaNames}}" value="{{batchIndex}}" bindchange="onBatchChange">
+      <view class="field row between"><text class="ellipsis strong">{{areaNames[batchIndex]}}</text><text class="muted">切换 ▾</text></view>
+    </picker>
+  </view>
+  <view class="card rise" wx:elif="{{!loading && !error}}">
+    <view class="empty"><view class="empty-art">长</view><view class="empty-title">还没有养殖批次</view><view class="small">请先在网页端“养殖批次”新增批次并录入称重。</view></view>
+  </view>
+
+  <block wx:if="{{batch}}">
+    <view class="hero rise">
+      <view class="orb orb-a"></view>
+      <view class="orb orb-b"></view>
+      <view class="hero-inner">
+        <view class="eyebrow">生长档案 · {{batch.zone}} · {{batch.breed}}</view>
+        <view class="hero-title">{{batch.name}}</view>
+        <view class="hero-who">{{batch.days}} 日龄 · 入栏 {{batch.size}} 只 · {{batch.entered}} 入栏{{batch.ended ? ' · 已结束' : ''}}</view>
+        <view class="hero-stats">
+          <view class="hs"><view class="hs-v num">{{stats.avgText}}<text class="hs-u">g</text></view><view class="hs-l">最新抽样均重</view></view>
+          <view class="hs"><view class="hs-v num">{{stats.gainText}}</view><view class="hs-l">最近日增重 (g/天)</view></view>
+          <view class="hs"><view class="hs-v num">{{goal}}<text class="hs-u">g</text></view><view class="hs-l">目标均重</view></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card rise" style="animation-delay: 70ms">
+      <view class="section-head">
+        <view class="eyebrow">生长趋势</view>
+        <view class="tiny">最低日增重 {{minGain}} g/天</view>
+      </view>
+      <trend-chart type="line" height="{{230}}" labels="{{chartLabels}}" series="{{chartSeries}}" />
+      <view class="tiny mt8">横轴为日龄：抽样均重（绿色实线）、短期预测（橙色虚线，末次称重后 7 / 14 天）、目标均重（红色虚线）。</view>
+      <view class="tip-box mt16" wx:if="{{review && review.alert}}">{{review.alert}}{{review.streak ? '（连续 ' + review.streak + ' 个区间低于 ' + minGain + ' g/天）' : ''}}</view>
+      <view class="tip-box mt16" wx:if="{{review && review.simulated}}">本批次含模拟称重数据，仅用于演示生长曲线与预测流程。</view>
+    </view>
+
+    <view class="card rise" style="animation-delay: 130ms">
+      <view class="eyebrow mb16">均重预测（线性回归）</view>
+      <block wx:if="{{hasFit}}">
+        <view class="pred-grid">
+          <view class="pred"><view class="stat-label">7 天后 · {{pred.d7}}</view><view class="stat-value num">{{pred.week}}<text class="unit">g</text></view></view>
+          <view class="pred"><view class="stat-label">14 天后 · {{pred.d14}}</view><view class="stat-value num">{{pred.fortnight}}<text class="unit">g</text></view></view>
+        </view>
+        <view class="kv-row"><view class="kv-k">拟合日增重</view><view class="kv-v">{{pred.gain}} g/天（最近最多 6 次称重）</view></view>
+        <view class="kv-row" wx:if="{{pred.eta}}"><view class="kv-k">达到目标均重</view><view class="kv-v">{{pred.eta}}</view></view>
+        <view class="kv-row" wx:if="{{pred.mae !== null}}"><view class="kv-k">逐次回测 MAE / RMSE / 平均偏差</view><view class="kv-v">{{pred.mae}} / {{pred.rmse}} / {{pred.bias}} g</view></view>
+        <block wx:if="{{pred.details.length}}">
+          <view class="tiny mt16 mb8">最近回测（只用起点之前的称重预测下一次）</view>
+          <view class="pred-row" wx:for="{{pred.details}}" wx:key="end">
+            <text class="strong">{{item.start}} → {{item.end}}</text>
+            <text class="tiny">预测 {{item.estimate}} g · 实际 {{item.actual}} g · 偏差 {{item.errText}} g</text>
+          </view>
+        </block>
+      </block>
+      <view wx:else class="tip-box">至少 3 次不同日期的称重才能预测（当前 {{rows.length}} 次）。继续称重并记录，即可看到 7 天 / 14 天均重预测。</view>
+      <view class="tiny mt16">预测仅作趋势参考：固定 7 天和 14 天回测只使用目标日有称重的记录；预测值不进入健康评分，系统不使用照片估重。</view>
+    </view>
+
+    <view class="card rise" style="animation-delay: 190ms">
+      <view class="section-head">
+        <view class="eyebrow">抽样称重记录</view>
+        <view class="tiny">共 {{rows.length}} 次</view>
+      </view>
+      <view wx:if="{{!rows.length}}" class="tiny">暂无称重记录，点下方按钮录入第一批抽样。</view>
+      <view class="win-row" wx:for="{{rows}}" wx:key="id">
+        <view class="grow">
+          <view class="row gap8 wrap"><text class="strong">{{item.day}}</text><text class="tiny">{{item.age}} 日龄</text><view class="tag tag-muted" wx:if="{{item.demo}}">模拟</view></view>
+          <view class="tiny mt8">{{item.count}} 只 · 均重 {{item.avg}} g<text wx:if="{{item.note}}"> · {{item.note}}</text></view>
+        </view>
+        <view class="right">
+          <view class="strong num">{{item.avg}} g</view>
+          <view class="row gap8 mt8 right"><text class="tiny">{{item.gainText}}</text><view class="tag tag-{{item.tone}}">{{item.state}}</view></view>
+        </view>
+      </view>
+
+      <button class="btn btn-ghost btn-block mt24" hover-class="btn-hover" wx:if="{{!batch.ended}}" bindtap="toggleForm">{{formOpen ? '收起录入表单' : '＋ 录入本次称重'}}</button>
+      <view class="tiny mt8" wx:if="{{batch.ended}}">批次已结束，如需补录或修改称重请在网页端“生长档案”操作。</view>
+
+      <view class="form-panel mt24" wx:if="{{formOpen}}">
+        <text class="field-label">称重日期</text>
+        <picker mode="date" start="{{minDay}}" end="{{today}}" value="{{formDay}}" bindchange="onDay">
+          <view class="field row between"><text>{{formDay}}</text><text class="muted">选择 ▾</text></view>
+        </picker>
+        <text class="field-label">抽样克数（用逗号或空格分开）</text>
+        <textarea class="field field-area" maxlength="12000" placeholder="例如：320, 335, 328, 341" placeholder-class="placeholder" value="{{formWeights}}" bindinput="onWeights" auto-height />
+        <text class="field-label">备注（可选）</text>
+        <input class="field" maxlength="400" placeholder="称重条件、样本说明等" placeholder-class="placeholder" value="{{formNote}}" bindinput="onNote" />
+        <view class="tiny mt8">每只体重需在 0–20000 克之间，样本不超过入栏量或 500 只；同一批次同一天只能有一条称重记录。</view>
+        <button class="btn btn-primary btn-block mt16" hover-class="btn-hover" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submitWeight">保存称重记录</button>
+      </view>
+    </view>
+  </block>
+
+  <view class="footer-note">称重修改、删除与 Excel 导出请在网页端“生长档案”办理。</view>
+</view>

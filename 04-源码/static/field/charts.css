@@ -1,0 +1,154 @@
+/* ==========================================================================
+   青禾牧场 · 图表样式（配合 charts.js）
+   ========================================================================== */
+.chart-box { position: relative; width: 100%; min-height: 120px; }
+.chart-box svg { display: block; max-width: 100%; }
+
+.ch-axis {
+  font-family: var(--font-num);
+  font-size: 11px;
+  fill: var(--muted);
+  letter-spacing: .01em;
+}
+.ch-tag {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  fill: var(--muted);
+}
+
+.chart-tip {
+  position: absolute;
+  z-index: 8;
+  min-width: 132px;
+  max-width: 240px;
+  padding: 8px 10px 9px;
+  border-radius: 6px;
+  background: #1E3228;
+  color: #FBF4E3;
+  border: 1px solid #0F1F17;
+  box-shadow: 3px 3px 0 rgba(15, 30, 22, .18), 0 14px 28px -14px rgba(0, 0, 0, .55);
+  font-size: 11.5px;
+  line-height: 1.5;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.chart-tip .tip-title {
+  font-weight: 700;
+  font-size: 12px;
+  color: #FFF8E8;
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(251, 244, 227, .16);
+}
+.chart-tip .tip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1.5px 0;
+}
+.chart-tip .tip-row i {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+.chart-tip .tip-row span { color: rgba(251, 244, 227, .72); }
+.chart-tip .tip-row b { margin-left: auto; padding-left: 14px; font-family: var(--font-num); font-weight: 600; }
+
+.chart-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i {
+  display: inline-block;
+  width: 12px; height: 4px;
+  border-radius: 2px;
+  flex: none;
+}
+.chart-legend i.dash {
+  height: 0;
+  width: 16px;
+  border-top: 2px dashed;
+  border-radius: 0;
+  background: transparent !important;
+}
+
+/* 迷你走势 */
+.spark { width: 100%; height: 36px; display: block; }
+
+/* 环形图 */
+.donut-chart { display: flex; justify-content: center; align-items: center; flex: none; }
+.donut-inner { position: relative; }
+.donut-inner svg { display: block; }
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+.donut-center strong {
+  font-family: var(--font-num);
+  font-size: 29px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+  letter-spacing: .01em;
+}
+.donut-center span { font-size: 11.5px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+
+.donut-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  min-height: 236px;
+  padding: 6px 0 4px;
+}
+.donut-legend { display: flex; flex-direction: column; gap: 10px; min-width: 130px; flex: 1; }
+.donut-leg {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 9px;
+  border-bottom: 1px dashed var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.donut-leg:last-child { border-bottom: 0; padding-bottom: 0; }
+.donut-leg span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.donut-leg span i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.donut-leg > b { font-family: var(--font-num); font-size: 19px; color: var(--ink); white-space: nowrap; }
+.donut-leg > b small { font-family: var(--font-sans); font-weight: 400; font-size: 11px; color: var(--muted); }
+
+/* 雷达图 */
+.radar-box { width: 100%; min-height: 260px; }
+.radar-box svg { display: block; margin: 0 auto; }
+.radar-label {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink-2);
+}
+.radar-sub {
+  font-family: var(--font-num);
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+@media (max-width: 720px) {
+  .donut-layout { min-height: 0; gap: 12px; }
+  .donut-legend { min-width: 130px; }
+  .chart-tip { font-size: 11px; }
+}

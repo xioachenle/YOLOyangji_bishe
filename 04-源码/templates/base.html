@@ -1,0 +1,95 @@
+{% from "ui.html" import icon,empty,tag,pagebar,records,fields,export with context %}
+{% set user=current_user %}{% set authpage=request.path in ['/login','/register'] and not user.is_authenticated %}{% set console=platform_admin %}
+<!doctype html><html lang="zh-CN" data-type="software"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title|default('登录登记')}} · 青禾牧场</title>
+<meta name="description" content="散养鸡生长状态健康监测系统"><meta name="csrf" content="{{csrf}}">
+<link rel="icon" href="{{asset('mark.svg')}}"><link rel="stylesheet" href="{{asset('field/base.css')}}">
+<script defer src="{{asset('field/art.js')}}"></script>
+{% if authpage %}<link rel="stylesheet" href="{{asset('field/login.css')}}"><script defer src="{{asset('field/login.js')}}"></script>
+{% else %}
+{% set overview=request.path in ['/','/dashboard','/batches'] and not console %}
+{% set plots=request.path in ['/growth','/forecast','/report','/health','/compare','/environment','/evaluation','/deaths','/feed'] or console %}
+{% for f in ['field/pages','farm','plus'] %}<link rel="stylesheet" href="{{asset(f~'.css')}}">{% endfor %}
+{% if console %}<link rel="stylesheet" href="{{asset('console.css')}}">{% else %}<link rel="stylesheet" href="{{asset('ushell.css') }}"><link rel="stylesheet" href="{{asset('handbook.css') }}">{% endif %}
+{% if overview %}<link rel="stylesheet" href="{{asset('field/charts.css')}}"><script defer src="{{asset('field/charts.js')}}"></script>{% endif %}
+<script defer src="{{asset('vendor/lucide.js')}}"></script>
+{% if plots %}<script defer src="{{asset('vendor/echarts.min.js')}}"></script>{% endif %}
+<script defer src="{{asset('app.js')}}"></script>
+{% if plots %}<script defer src="{{asset('plus.js')}}"></script>{% endif %}
+<script defer src="{{asset('field/shell.js')}}"></script>
+{% endif %}<link rel="stylesheet" href="{{asset('field/system.css')}}"></head>
+<body><a href="#main" class="skip-link">跳到正文</a>
+{% if user.is_authenticated %}
+{% set head=namespace(group='监测工作台',en='MONITOR') %}
+{% if console %}
+<div class="app" id="app"><aside class="sidebar" id="sidebar" aria-label="主导航"><div class="sidebar-inner">
+<a class="brand" href="/admin"><span class="brand-mark" id="brandMark"></span><span class="brand-text"><strong>青禾牧场</strong><small>平台管理端 · 用户与数据运营</small></span></a>
+<div id="sideNav" class="nav"><nav>{% include 'admin_nav.html' %}</nav></div>
+<div class="sidebar-foot"><div class="sidebar-farm"><span class="sidebar-farm-dot"></span><div><strong>青禾牧场平台</strong><small>{{role}} · 数据存于本机</small></div></div>
+<form action="/logout" method="post"><button class="sidebar-logout">{{icon('log-out',16)}}收起登记簿，退出登录</button></form>
+</div></div></aside>
+<script>
+// Restore the sidebar before the first paint, independently of document scrolling.
+(()=>{
+ const nav=document.getElementById('sideNav'),active=nav.querySelector('[aria-current]')
+ const key='farm.sidebar.scroll'
+ try{nav.scrollTop=Number(sessionStorage.getItem(key))||0}catch{}
+ if(active){
+   const bounds=nav.getBoundingClientRect(),item=active.getBoundingClientRect()
+   if(item.top<bounds.top-1||item.bottom>bounds.bottom+1)
+     nav.scrollTop+=item.top-bounds.top-(bounds.height-item.height)/2
+ }
+ window.addEventListener('pagehide',()=>{
+   try{sessionStorage.setItem(key,String(nav.scrollTop))}catch{}
+ })
+})()
+</script>
+<button class="sidebar-scrim" type="button" id="sidebarScrim" aria-label="关闭导航"></button>
+<div class="app-main"><header class="topbar">
+<div class="topbar-left"><button class="menu-btn" id="menuBtn" aria-label="打开导航" aria-expanded="false">{{icon('menu')}}</button>
+<div class="topbar-title"><div class="eyebrow">{{head.group}} / {{head.en}}</div><h1>{{title}}</h1></div></div>
+<div class="topbar-right"><span class="top-date">{{icon('calendar',15)}}{{today.year}}年{{today.month}}月{{today.day}}日 · 周{{'一二三四五六日'[today.weekday()]}}</span>
+<a href="/admin" class="weather-tag">{{icon('shield-check',16)}}平台管理端</a>
+<div class="pop-wrap"><button type="button" id="userBtn" class="user-btn" aria-expanded="false" aria-label="账号菜单"><span class="avatar">{{user.name[0]}}</span><span class="user-name">{{user.name}}</span>{{icon('chevron-down',14)}}</button>
+<div id="userPop" class="popover popover-menu" hidden><div class="user-meta"><strong>{{user.name}}</strong><small>{{farm_name}} · {{role}}</small></div>
+<a href="/account" class="menu-action">{{icon('user',16)}}个人中心</a>
+<form method="post" action="/logout"><button class="menu-action danger">{{icon('log-out',16)}}退出登录</button></form></div></div></div>
+</header>
+{% else %}
+<header class="userhead" id="userHeader">
+<div class="utop">
+<a class="brand" href="/"><span class="brand-mark" id="brandMark"></span><span class="brand-text"><strong>青禾牧场</strong><small>用户端 · 散养鸡健康监测</small></span></a>
+<nav class="utnav" id="userNav" aria-label="主导航">{% include 'nav_top.html' %}</nav>
+<button class="menu-btn" id="menuBtn" type="button" aria-label="打开导航" aria-expanded="false">{{icon('menu')}}</button>
+</div>
+<div class="usub">
+<div class="topbar-left"><div class="topbar-title"><div class="eyebrow">{{head.group}} / {{head.en}}</div><h1>{{title}}</h1></div></div>
+<div class="topbar-right"><span class="top-date">{{icon('calendar',15)}}{{today.year}}年{{today.month}}月{{today.day}}日 · 周{{'一二三四五六日'[today.weekday()]}}</span>
+<a href="/environment" class="weather-tag">{{icon('sprout',16)}}{{farm_name|truncate(10,true,'…',0)}}</a>
+<a class="icon-btn" aria-label="消息通知中心" href="/messages">{{icon('bell',17)}}{% if g.role and has_unread() %}<span class="count-dot unread" title="有未读消息"></span>{% endif %}</a>
+<div class="pop-wrap"><button type="button" id="userBtn" class="user-btn" aria-expanded="false" aria-label="账号菜单"><span class="avatar">{{user.name[0]}}</span><span class="user-name">{{user.name}}</span>{{icon('chevron-down',14)}}</button>
+<div id="userPop" class="popover popover-menu" hidden><div class="user-meta"><strong>{{user.name}}</strong><small>{{farm_name}} · {{role}}</small></div>
+<a href="/account" class="menu-action">{{icon('user',16)}}个人中心</a>{% if manage %}<a href="/logs" class="menu-action">{{icon('book-open',16)}}操作日志</a>{% endif %}
+<form method="post" action="/logout"><button class="menu-action danger">{{icon('log-out',16)}}退出登录</button></form></div></div></div>
+</div>
+</header>
+<button class="sidebar-scrim" type="button" id="sidebarScrim" aria-label="关闭导航"></button>
+<div class="ushell">
+{% endif %}
+{% endif %}
+<main id="main" class="{{'entry' if authpage else 'page'}}" tabindex="-1">
+{% for category,message in get_flashed_messages(with_categories=true) %}<div class="notice {{category}}" role="status">{{message}}</div>{% endfor %}
+<div class="{% block layout %}work{% endblock %}">{% set intros={
+'/records':('RECORDS / 巡检留档','每一次巡拍，都算数。','按批次、日期和识别结果查找记录，打开详情查看原图与标注。'),
+'/alerts':('ALERTS / 异常预警与处置','机器先报警，人来下结论。','从疑似异常回到巡检现场，记录复核意见和后续处置。'),
+'/evaluation':('MODEL / 离线验证结果','先看清模型的本事，再相信它的判断。','按实验阶段查看指标。不同验证集的结果分开统计。'),
+'/logs':('AUDIT / 操作日志','谁在什么时候，做了什么。','查阅本场账号的操作记录。')
+}.get(request.path) %}
+{% if intros %}<div class="page-head"><div><div class="eyebrow">{{intros[0]}}</div><h2 class="display page-title">{{intros[1]}}</h2><p class="lede">{{intros[2]}}</p></div></div>{% endif %}
+{% block content %}{% endblock %}</div>
+</main>
+{% if user.is_authenticated and console %}<footer class="app-foot"><span>青禾牧场 · 散养鸡生长状态健康监测系统</span><span>外观筛查仅供参考，请结合现场观察复核</span></footer></div></div>
+{% elif user.is_authenticated %}<footer class="app-foot"><span>青禾牧场 · 用户端 · 散养鸡生长状态健康监测系统</span><span>外观筛查仅供参考，请结合现场观察复核</span></footer></div>
+{% endif %}
+</body></html>

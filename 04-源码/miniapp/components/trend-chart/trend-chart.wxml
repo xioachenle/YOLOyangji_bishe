@@ -1,0 +1,10 @@
+<view class="tc">
+  <view class="tc-legend" wx:if="{{legend.length}}">
+    <view class="tc-leg" wx:for="{{legend}}" wx:key="name">
+      <view class="tc-dot" style="background: {{item.color}}; {{item.dashed ? 'height: 0; border-top: 4rpx dashed ' + item.color + '; background: transparent;' : ''}}"></view>
+      <text>{{item.name}}</text>
+    </view>
+  </view>
+  <canvas type="2d" id="chart" class="tc-canvas" style="height: {{height}}px"></canvas>
+  <view class="tc-empty" wx:if="{{empty}}">暂无数据</view>
+</view>

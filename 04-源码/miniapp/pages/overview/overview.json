@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "数据总览",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "trend-chart": "/components/trend-chart/trend-chart",
+    "seg-tabs": "/components/seg-tabs/seg-tabs",
+    "skeleton": "/components/skeleton/skeleton",
+    "fade-img": "/components/fade-img/fade-img"
+  }
+}

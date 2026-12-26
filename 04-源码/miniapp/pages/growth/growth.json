@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "生长档案",
+  "usingComponents": {
+    "trend-chart": "/components/trend-chart/trend-chart",
+    "skeleton": "/components/skeleton/skeleton"
+  }
+}

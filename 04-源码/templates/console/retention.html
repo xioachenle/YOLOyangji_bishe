@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% from 'panels.html' import cards, chart, columns %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">RETENTION / 留存与用户生命周期</div><h2 class="display page-title">留下来，才是真的用起来了。</h2><p class="lede">按注册周观察新用户在第 1–5 周是否继续活跃，查看次日 / 7 日 / 30 日留存、新用户行为漏斗与沉睡用户名单。</p></div>
+<div class="page-head-side"><a class="btn" href="?export=1">{{icon('download',16)}}导出留存分析</a></div></div>
+{{cards([('次日留存',r.rates[0].rate if r.rates[0].rate is not none else '—','% · '~r.rates[0].active~'/'~r.rates[0].total~' 人','sunrise'),('7 日留存',r.rates[1].rate if r.rates[1].rate is not none else '—','% · '~r.rates[1].active~'/'~r.rates[1].total~' 人','calendar'),('30 日留存',r.rates[2].rate if r.rates[2].rate is not none else '—','% · '~r.rates[2].active~'/'~r.rates[2].total~' 人','calendar-days'),('沉睡 / 未激活',r.sleeping|length,'人','bell-off')])}}
+<p class="console-hint">{{icon('info',15)}}<span>留存口径：<b>次日留存</b> = 注册次日有行为；<b>7 日 / 30 日留存</b> = 注册后第 7 / 30 天内（不含注册当天）有任意用户端行为。仅统计注册满对应天数的账号。</span></p>
+<div class="grid widegrid">
+<article><div class="heading"><h2>各注册周留存曲线</h2><span class="muted">按注册周分组 · 周一起算</span></div>
+{% if cohort_chart.series %}{{chart(cohort_chart)}}{% else %}<p class="muted">暂无足够的注册用户。</p>{% endif %}
+<p>同一周注册的用户视为一个队列，观察其注册当周及随后 4 周内有行为的比例；点击“全部用户”等用户端页面或执行任意操作均计为活跃。</p></article>
+<article><div class="heading"><h2>新用户行为漏斗</h2><span class="muted">全部用户端账号</span></div>{{chart(funnel_chart)}}
+<p>从注册到首次产生价值的转化路径：浏览页面 → 阅读养殖手册 → 提交第一次检测。可用于判断新用户是否被手册和检测功能吸引。</p></article></div>
+<article><div class="heading"><h2>注册队列留存明细 · {{r.cohorts|length}} 组</h2></div>
+{% if r.cohorts %}<div class="scroll"><table>{{columns(['注册周（周一起）','新增用户','第 1 周','第 2 周','第 3 周','第 4 周','第 5 周'])}}<tbody>
+{% for c in r.cohorts %}<tr><td>{{c.start}} ~ {{c.end}}</td><td><b>{{c.size}}</b></td>{% for v in c.cells %}<td>{{v|string+'%' if v is not none else '—'}}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted">暂无用户。</p>{% endif %}</article>
+<article><div class="heading"><h2>沉睡 / 未激活用户 · {{r.sleeping|length}} 人</h2><span class="muted">近 30 天无任何浏览或操作</span></div>
+{% if r.sleeping %}<div class="scroll"><table>{{columns(['用户','养殖场','注册日期','已加入','最近活跃','累计检测','建议'])}}<tbody>
+{% for s in r.sleeping %}{% set a=s.account %}<tr><td><a class="user-cell" href="/admin/users/{{a.id}}"><span><b>{{a.name}}</b><small>{{a.login}}</small></span></a></td><td>{{a.farm}}</td><td>{{a.created.strftime('%Y-%m-%d') if a.created else '—'}}</td><td>{{s.age}} 天</td><td>{{s.last.strftime('%Y-%m-%d %H:%M') if s.last else '从未活跃'}}</td><td>{{s.detections}} 次</td><td>{{tag(s.tier[0],s.tier[1])}}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted">可在“提醒公告”中选择“沉睡用户（30 天未活跃）”作为推送对象发布召回提醒，并查看已读情况。</p>{% else %}<p class="muted">目前没有沉睡或未激活的用户。</p>{% endif %}</article>
+{% endblock %}

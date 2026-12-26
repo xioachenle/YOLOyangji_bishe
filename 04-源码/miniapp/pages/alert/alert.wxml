@@ -1,0 +1,66 @@
+<view class="page">
+  <skeleton wx:if="{{loading && !alert}}" rows="{{2}}" />
+  <view class="error-box" wx:if="{{error}}" bindtap="refresh">{{error}}（点此重试）</view>
+
+  <block wx:if="{{alert}}">
+    <view class="card rise">
+      <view class="row between">
+        <view class="eyebrow">告警 #{{alert.id}}</view>
+        <view class="row gap8">
+          <view class="tag {{alert.level === '严重' ? 'tag-bad' : 'tag-warn'}}">{{alert.level}}</view>
+          <view class="tag tag-{{tone}}">{{alert.state_label}}</view>
+        </view>
+      </view>
+      <view class="media-box mt16">
+        <image class="alert-img {{imgLoaded ? 'on' : ''}}" src="{{imageUrl}}" mode="widthFix" bindload="onMediaLoad" binderror="onMediaLoad" bindtap="previewImage" />
+      </view>
+      <view class="tiny center mt8">点击图片可放大查看标注结果</view>
+      <view class="kv-row mt16"><view class="kv-k">疑似异常 / 检出</view><view class="kv-v"><text class="rust strong">{{alert.sick}} 只次</text> / 共 {{alert.total}} 只次</view></view>
+      <view class="kv-row"><view class="kv-k">所属批次</view><view class="kv-v">{{alert.batch_name || '未关联批次'}}</view></view>
+      <view class="kv-row"><view class="kv-k">检测时间</view><view class="kv-v">{{alert.at}}</view></view>
+      <view class="kv-row"><view class="kv-k">检测记录</view><view class="kv-v link" bindtap="goRecord">#{{alert.record_id}} · {{alert.name}} ›</view></view>
+      <view class="kv-row" wx:if="{{alert.due}}"><view class="kv-k">计划复查日</view><view class="kv-v">{{alert.due}}</view></view>
+    </view>
+
+    <view class="card rise" style="animation-delay: 70ms" wx:if="{{alert.events.length}}">
+      <view class="eyebrow mb16">处置历史（{{alert.events.length}} 条）</view>
+      <view class="timeline">
+        <view class="timeline-item" wx:for="{{alert.eventsView}}" wx:key="id">
+          <view class="row gap8 wrap"><text class="strong">{{item.action}}</text><text class="tiny">{{item.actor}} · {{item.at}}</text></view>
+          <view class="timeline-note">{{item.note}}</view>
+          <view class="tiny mt8" wx:if="{{item.dueText}}">{{item.dueText}}</view>
+          <view class="tiny mt8" wx:if="{{item.evidence_id}}">复查依据：检测记录 #{{item.evidence_id}}</view>
+        </view>
+      </view>
+    </view>
+    <view class="card rise" style="animation-delay: 70ms" wx:else>
+      <view class="eyebrow mb16">处置历史</view>
+      <view class="small muted">这条告警还没有处置记录，请核对原始画面后办理。</view>
+    </view>
+
+    <view class="card rise" style="animation-delay: 130ms" wx:if="{{canHandle && alert.actions.length}}">
+      <view class="eyebrow mb16">复核处置</view>
+      <view class="chips">
+        <view class="chip {{action === item.action ? 'active' : ''}}" wx:for="{{alert.actions}}" wx:key="action" data-action="{{item.action}}" hover-class="btn-hover" bindtap="pickAction">{{item.label}}</view>
+      </view>
+      <text class="field-label">处置说明（必填，最多 800 字）</text>
+      <textarea class="field field-area" maxlength="800" placeholder="填写观察情况、复查结果或误报原因" placeholder-class="placeholder" value="{{note}}" bindinput="onNote" auto-height />
+      <block wx:if="{{action === 'confirm' || action === 'note'}}">
+        <text class="field-label">计划复查日（可选）</text>
+        <view class="row gap12">
+          <picker class="grow" mode="date" start="{{today}}" value="{{due || today}}" bindchange="onDue">
+            <view class="field row between"><text class="{{due ? '' : 'muted'}}">{{due || '暂不设置'}}</text><text class="muted">选择 ▾</text></view>
+          </picker>
+          <view class="btn btn-ghost btn-sm" wx:if="{{due}}" hover-class="btn-hover" bindtap="clearDue">清除</view>
+        </view>
+      </block>
+      <button class="btn btn-primary btn-block mt24" hover-class="btn-hover" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submit">提交处置</button>
+      <view class="tiny mt16">处置只追加复核记录，不修改模型原判；需要关联同批次后续巡检作复查依据时，请在网页端单条办理。</view>
+    </view>
+    <view class="card rise" wx:elif="{{!canHandle}}">
+      <view class="tip-box">当前角色为饲养员，仅可查看告警；确认异常、排除误报、复查结案等处置需由场主或养殖管理员办理。</view>
+    </view>
+  </block>
+
+  <view class="footer-note">外观异常仅为模型提示，请结合现场观察并必要时咨询执业兽医。</view>
+</view>

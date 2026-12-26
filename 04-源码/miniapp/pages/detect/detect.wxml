@@ -1,0 +1,75 @@
+<view class="page page-tab">
+  <view class="card rise">
+    <view class="eyebrow">拍照巡检</view>
+    <view class="h2 mt8">拍一张，看看鸡群今天的精神</view>
+    <view class="muted mt8">照片上传到本机服务端，由原有 YOLOv8 权重推理，返回标注图与疑似异常明细，并写入检测记录与告警台账。</view>
+
+    <block wx:if="{{areas.length}}">
+      <text class="field-label">所属养殖批次</text>
+      <picker mode="selector" range="{{areaNames}}" value="{{batchIndex}}" bindchange="onBatchChange">
+        <view class="field row between">
+          <text class="ellipsis strong">{{areaNames[batchIndex]}}</text>
+          <text class="muted">切换 ▾</text>
+        </view>
+      </picker>
+      <view class="tiny mt8" wx:if="{{currentBatch}}">{{currentBatch.days}} 日龄 · 入栏 {{currentBatch.size}} 只 · {{currentBatch.zone}} · {{currentBatch.breed}}</view>
+    </block>
+    <view class="tip-box mt16" wx:else>还没有在养的批次。可在网页端“养殖批次”新增后再来检测；也可以先用下方“示例图片”体验识别流程。</view>
+  </view>
+
+  <view class="card rise" style="animation-delay: 80ms">
+    <view class="section-head">
+      <view class="eyebrow">现场照片</view>
+      <view class="tiny">已选 {{files.length}} / 9 张</view>
+    </view>
+    <view class="photo-grid" wx:if="{{files.length}}">
+      <view class="photo rise" wx:for="{{files}}" wx:key="path">
+        <image src="{{item.path}}" mode="aspectFill" />
+        <view class="photo-del" data-index="{{index}}" bindtap="removeFile">×</view>
+      </view>
+    </view>
+    <view class="photo-empty" wx:else bindtap="chooseImages" hover-class="btn-hover">
+      <view class="pe-plus">＋</view>
+      <view class="pe-title">拍照 / 从相册选择</view>
+      <view class="tiny">每次最多 9 张，建议在自然光下拍摄清晰鸡只</view>
+    </view>
+    <view class="row gap16 mt24">
+      <button class="btn btn-ghost btn-sm grow" hover-class="btn-hover" disabled="{{busy}}" bindtap="chooseImages">添加图片</button>
+      <button class="btn btn-primary btn-sm grow" hover-class="btn-hover" disabled="{{busy || !files.length}}" bindtap="startAnalyze">开始识别（{{files.length}} 张）</button>
+    </view>
+    <view class="row gap12 mt16">
+      <button class="btn btn-soft btn-sm grow" hover-class="btn-hover" disabled="{{busy}}" data-sample="healthy" bindtap="runSample">示例 · 健康鸡群</button>
+      <button class="btn btn-soft btn-sm grow" hover-class="btn-hover" disabled="{{busy}}" data-sample="sick" bindtap="runSample">示例 · 含疑似异常</button>
+    </view>
+    <view class="scan-wait" wx:if="{{busy}}">
+      <view class="spinner"></view>
+      <text>{{progress}}</text>
+    </view>
+  </view>
+
+  <view class="error-box" wx:if="{{error}}">{{error}}</view>
+
+  <view class="card rise" wx:if="{{results.length || errors.length}}" style="animation-delay: 120ms">
+    <view class="section-head">
+      <view class="eyebrow">本次识别结果</view>
+      <view class="tiny">{{results.length}} 条记录已归档</view>
+    </view>
+    <view class="result-item rise" wx:for="{{results}}" wx:key="id" style="animation-delay: {{index * 70}}ms" data-id="{{item.id}}" bindtap="onResult" hover-class="btn-hover">
+      <fade-img src="{{item.thumbUrl}}" w="{{168}}" h="{{168}}" radius="{{18}}" />
+      <view class="grow">
+        <view class="row gap8 wrap">
+          <view class="tag {{item.sick > 0 ? 'tag-bad' : (item.total > 0 ? 'tag-ok' : 'tag-muted')}}">{{item.sick > 0 ? '疑似异常 ' + item.sick + ' 只次' : (item.total > 0 ? '未发现异常' : '未检出目标')}}</view>
+          <view class="tag tag-muted" wx:if="{{item.demo}}">演示数据</view>
+        </view>
+        <view class="mt8 small ellipsis">{{item.name}}</view>
+        <view class="tiny mt8">共检出 {{item.total}} 只次{{item.rate !== null ? ' · 外观健康率 ' + item.rate + '%' : ''}} · {{item.scheme}}</view>
+        <view class="tiny mt8" wx:if="{{item.alert}}">告警 #{{item.alert.id}} · {{item.alert.state_label}}，点卡片查看并处置</view>
+        <view class="tiny mt8" wx:else>未生成告警</view>
+      </view>
+      <view class="chev">›</view>
+    </view>
+    <view class="err-line" wx:for="{{errors}}" wx:key="*this">· {{item}}</view>
+  </view>
+
+  <view class="footer-note"><view>识别只次不等同实际存栏，外观分类不构成疾病确诊。</view><view>视频检测、实时摄像头、批量处置与导出请在网页端使用。</view></view>
+</view>

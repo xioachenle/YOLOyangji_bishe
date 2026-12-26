@@ -1,0 +1,25 @@
+{% set menu=[
+('监测工作台','layout-dashboard',[('/','数据总览','layout-dashboard'),('/tasks','养殖任务日程','list-checks'),('/messages','消息通知中心','mail')]),
+('养殖手册','book-heart',[('/handbook','养殖手册','book-heart')]),
+('AI 智能检测','scan-line',[('/images','图片检测','scan-line'),('/videos','视频检测','video'),('/live','实时监控','camera'),('/tracks','行为轨迹分析','route'),('/records','历史检测记录','list')]),
+('鸡群健康管理','heart-pulse',[('/health','综合健康评估','heart-pulse'),('/meds','免疫用药档案','syringe'),('/warnings','智能异常预警','bell'),('/alerts','告警处置','clipboard-check'),('/report','健康分析报告','file-chart-column')]),
+('生长状态管理','sprout',[('/batches','养殖批次管理','layers'),('/growth','生长档案','sprout'),('/deaths','死淘存栏日报','clipboard-minus'),('/feed','饲料耗料管理','wheat'),('/forecast','生长趋势预测','trending-up'),('/compare','批次对比分析','chart-column')]),
+('养殖环境管理','cloud-sun',[('/environment','环境监测','thermometer'),('/history','环境历史记录','history'),('/devices','监测设备管理','cpu')]),
+('模型与数据','database',[('/dataset','数据集管理','database'),('/evaluation','模型性能评估','chart-no-axes-combined'),('/reviews','误判样本复核','clipboard-list'),('/parameters','检测参数配置','sliders-horizontal')]),
+('系统管理','settings-2',[('/logs','操作日志','book-open'),('/feedback','意见反馈','message-square-text'),('/account','个人中心','user')])] %}
+{% set active='/records' if request.path.startswith('/record/') else '/alerts' if request.path.startswith('/alert/') else {'/dashboard':'/','/detect':'/images'}.get(request.path,request.path) %}
+{% set en=['MONITOR','GUIDE','INSPECT','HEALTH','GROWTH','ENVIRONMENT','MODEL','SYSTEM'] %}
+{% for name,symbol,links in menu %}
+{% set opened=active in links|map('first')|list %}
+{% if opened %}{% set head.group=name %}{% set head.en=en[loop.index0] %}{% endif %}
+<div class="tnav-group{{' current' if opened}}">
+<button type="button" class="tnav-trigger" aria-expanded="false" aria-haspopup="true"><span>{{name}}</span>{{icon('chevron-down',13)}}</button>
+<div class="tnav-panel{{' multi' if links|length>3}}" role="group" aria-label="{{name}}">
+<div class="tnav-title">{{name}}</div>
+{% for url,label,icon_name in links %}
+{% if (admin or url!='/parameters') and (manage or url!='/logs') %}
+<a href="{{url}}" class="tnav-link{{' on' if active==url}}" {% if active==url %}aria-current="page"{% endif %}>{{icon(icon_name,17)}}<span>{{label}}</span>{% if url=='/alerts' and pending %}<b class="nav-badge">{{pending}}</b>{% endif %}</a>
+{% endif %}
+{% endfor %}
+</div></div>
+{% endfor %}

@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% from 'panels.html' import chart as plot,columns %}
+{% block content %}<div class="sectionbar"><h2>同日龄体重对比</h2><form><select name="breed" aria-label="筛选品种" onchange="this.form.submit()"><option value="">全部品种</option>{% for x in breeds %}<option {{'selected' if x==request.args.breed}}>{{x}}</option>{% endfor %}</select></form></div>
+<article>{% if chart.series %}{{plot(chart)}}<p>横轴为日龄（天），纵轴为抽样均重（克）。点位是称重日期，连线仅表示趋势。请优先比较同品种相近日龄批次。</p>{% else %}{{empty('暂无可比较的称重')}}{% endif %}</article>
+<article><div class="heading"><h2>批次排名 · 按管理评分排序</h2><p>截至今日或结束日的近 30 天</p></div><div class="scroll"><table>{{columns(['批次','品种','日龄','最近均重 (g)','区间变化 (g/天)','外观健康率','未结告警','管理评分'])}}<tbody>
+{% for s in rows %}<tr><td><a class="link" href="/health?batch={{s.b.id}}">{{s.b.name}}</a> {{tag('演示','blue') if s.simulated}}</td><td>{{s.b.breed}}</td><td>{{s.b.days()}}</td>{% for v in [s.avg,s.gain,s.rate,s.pending,s.score] %}<td>{{v if v!=none else '—'}}{{'%' if loop.index==3 and v!=none}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></article>{% endblock %}

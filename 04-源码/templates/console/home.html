@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% from 'panels.html' import cards, chart, columns %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">CONSOLE / 平台运营总览</div><h2 class="display page-title">今天，牧场们都在忙什么。</h2><p class="lede">汇总全部用户端的注册、活跃、检测与告警情况；平台管理员自身的操作不计入统计。</p></div>
+<div class="page-head-side"><div class="tabs" role="navigation" aria-label="统计周期">{% for n in [7,14,30] %}<a class="{{'on' if days==n}}" href="?days={{n}}">{{n}} 天</a>{% endfor %}</div></div></div>
+{{cards([('注册用户',s.users,'人','users'),('今日活跃',s.active_today,'人','activity'),('近 7 日活跃率',s.rate,'%','heart-pulse'),('累计检测',s.detections,'次','scan-line')])}}
+<p class="console-hint">{{icon('info',15)}}<span>今日新增 <b>{{s.new_today}}</b> 人 · 近 7 日新增 <b>{{s.new_7}}</b> 人 · 近 7 日检测 <b>{{s.detections_7}}</b> 次 · 累计检出 <b>{{s.targets}}</b> 只次（疑似异常 {{s.sick}}）· 待处理告警 <b>{{s.pending}}</b> 条 · 在养批次 <b>{{s.open_batches}}</b> 个</span></p>
+<div class="grid widegrid">
+<article><div class="heading"><h2>用户活跃与注册趋势</h2><span class="muted">近 {{days}} 天 · 按日统计</span></div>
+{{chart({'labels':series.labels,'series':{'活跃用户':series.active,'新增注册':series.new}})}}
+<p>活跃用户指当天在用户端产生任意浏览或操作记录的账号；同一养殖场的成员行为计入该场。</p></article>
+<article><div class="heading"><h2>每日行为与检测</h2><span class="muted">近 {{days}} 天</span></div>
+{{chart({'labels':series.labels,'series':{'行为次数':series.events,'操作次数':series.ops,'检测次数':series.detections}})}}
+<p>行为次数包含页面浏览；操作次数不含浏览与导出；检测次数按用户提交的图片、视频、摄像头与演示帧巡检统计。</p></article></div>
+<div class="grid widegrid">
+<article><div class="heading"><h2>最新用户行为</h2><a class="link" href="/admin/behavior">全部行为记录 {{icon('arrow-right',14)}}</a></div>
+<div class="behavior-feed">{% for x,a in recent %}<div class="feed-row"><span class="feed-time">{{x.at.strftime('%m-%d %H:%M') if x.at else '—'}}</span><span class="feed-who"><b>{{a.name}}</b><small>{{a.farm}}</small></span>{{tag(x.action,'green' if x.action in ['提交检测','登录'] else 'gray' if x.action in ['浏览页面','退出登录'] else 'blue')}}<span class="feed-res">{{x.resource}}</span></div>{% else %}<p class="muted">暂无用户行为记录</p>{% endfor %}</div></article>
+<article><div class="heading"><h2>活跃用户排行</h2><a class="link" href="/admin/activity">活跃度分析 {{icon('arrow-right',14)}}</a></div>
+<div class="rank-list">{% for r in ranking %}<a class="rank-row" href="/admin/users/{{r.account.id}}"><span class="rank-no">{{loop.index}}</span><span class="rank-main"><b>{{r.account.name}}</b><small>{{r.account.farm}} · 近 30 天活跃 {{r.active_days}} 天 · {{r.ops}} 次操作</small></span>{{tag(r.tier[0],r.tier[1])}}<b class="num rank-val">{{r.detections}} 次检测</b></a>{% else %}<p class="muted">还没有注册用户</p>{% endfor %}</div>
+<div class="console-links"><a class="btn" href="/admin/users">管理用户</a><a class="btn" href="/admin/notices">{{icon('megaphone',16)}}发布提醒</a><a class="btn" href="/admin/data">查看数据统计</a></div></article></div>
+{% endblock %}

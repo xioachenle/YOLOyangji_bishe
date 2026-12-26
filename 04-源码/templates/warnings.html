@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block content %}
+<div class="sectionbar"><h2>{{'未读 '+unread|string if inbox else '当前预警 '+rows|length|string}} 条</h2>
+<div class="line">{% if inbox %}<a class="btn" href="/warnings">预警跟进</a>{% if unread %}<form method="post"><button class="primary" name="code" value="all">全部已读</button></form>{% endif %}
+{% elif admin %}<a class="btn" href="/parameters">{{icon('sliders-horizontal')}}调整预警阈值</a>{% endif %}</div></div>
+<article><p>{{'已读状态仅对当前账号生效。' if inbox else '可记录现场观察，外观异常请在告警处置中完成复查。'}}触发条件解除后，相关消息自动移出列表。</p>
+{% for x in rows %}<div class="signal"><span>{{tag(levels[x.level],['','gold','orange','red'][x.level])}}</span>
+<div><b>{{x.title}}</b><p>{{x.text}}</p></div>
+<div class="line"><a class="link" href="{{x.url}}">查看详情 {{icon('arrow-up-right',15)}}</a>
+{% if inbox %}{% if x.code in read %}{{tag('已读','gray')}}{% else %}<form method="post"><button name="code" value="{{x.code}}">标为已读</button></form>{% endif %}
+{% else %}<button data-open="follow{{loop.index}}">记录跟进</button><dialog id="follow{{loop.index}}"><div class="heading"><h2>{{x.title}}</h2><button data-close>关闭</button></div><p>{{x.text}}</p>
+<form method="post" class="stack"><label>现场记录<textarea name="note" maxlength="350" required></textarea></label><button class="primary" name="code" value="{{x.code}}">保存跟进</button></form></dialog>{% endif %}</div></div>
+{% else %}{{empty('当前没有待跟进的预警')}}{% endfor %}</article>
+{% if not inbox %}<article><div class="heading"><h2>最近跟进</h2><a class="link" href="/alerts">告警台账</a></div>{% for x in notes %}<div class="timeline"><b>{{x.actor}} · {{x.at.strftime('%m/%d %H:%M')}}</b><p>{{x.note}}</p></div>{% else %}<p>暂无跟进记录</p>{% endfor %}</article>{% endif %}
+{% endblock %}

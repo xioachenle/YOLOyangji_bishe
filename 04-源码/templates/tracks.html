@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% from 'panels.html' import columns %}
+{% block content %}<div class="sectionbar"><form><select name="record" aria-label="两阶段视频" onchange="this.form.submit()">{% for x in videos %}<option value="{{x.id}}" {{'selected' if x==r}}>#{{x.id}} · {{x.name}}</option>{% endfor %}</select></form>
+<div class="line">{% if r %}<a class="btn" href="/record/{{r.id}}">检测详情</a>{% endif %}<a class="btn primary" href="/videos">检测新视频</a></div></div>
+{% if m and rows %}
+<div class="grid widegrid"><article class="stack">
+<div class="line track-options">{% for label in ['原始画面','模型标注','运动轨迹','活动热力图'] %}<button data-mode="{{loop.index0}}" class="{{'primary' if loop.index0==2}}">{{label}}</button>{% endfor %}</div>
+<div class="movie" style="aspect-ratio:{{m.width}}/{{m.height}}"><video id="film" muted playsinline controls src="/media/{{r.id}}/src" poster="/media/{{r.id}}/thumb"></video><canvas id="overlay" width="{{m.width}}" height="{{m.height}}"></canvas></div>
+<p id="legend">按轨迹编号显示全部采样中心点，断开的片段分开绘制。</p></article>
+<article class="stack"><h2>ByteTrack 跟踪</h2><label>查看轨迹<select id="track"><option value="">全部轨迹</option>{% for x in rows %}<option value="{{x.id}}">轨迹 #{{x.id}}</option>{% endfor %}</select></label>
+<div class="info"><div><small>跟踪编号</small><b>{{rows|length}}</b> 条</div><div><small>处理帧数</small><b>{{r.frames}}</b> 帧</div></div>
+<p>依据检测框中心在画面中的位移计算。摄像机移动、遮挡和跟踪编号切换均会影响统计，不能换算成实际路程或鸡群数量。</p>{% if not r.demo %}<p>部分编码会在首次播放时生成已处理片段的静音预览。完整原件可在检测详情下载。</p>{% endif %}
+{% if r.name=='平移测试片段.mp4' %}<div class="advice">本片由照片平移生成，仅验证跟踪与可视化。画面位移不代表鸡只真实运动。</div>{% endif %}</article></div>
+<article><div class="heading"><h2>分轨迹活动统计</h2><span class="muted">每 {{m.get('step',2)}} 帧采样一次</span></div>
+{% if 'review' in m %}
+{% set events=m.review.values()|list %}
+<p>低位移待回看 <b>{{events|rejectattr('static')|list|length}}</b> 条　疑似静物 <b>{{events|selectattr('static')|list|length}}</b> 条　同号间断 <b>{{rows|sum(attribute='gaps')}}</b> 次</p>
+<p>低位移连续达到 5 秒时可定位回看。框内画面几乎不变的目标单列为疑似静物，休息的鸡也可能被标记。请核对原画面。</p>
+{% else %}<p>历史记录仅有中心坐标，未筛查静物。重新检测原视频后可定位回看。</p>{% endif %}
+<div class="scroll"><table>{{columns(['轨迹','采样点','续跟点','间断次数','跟踪时长 (秒)','累计位移 (px)','平均速度 (px/s)','最长低位移 (秒)','观察提示','回看区间 (秒)'])}}<tbody>
+{% for x in rows %}<tr><td>#{{x.id}}</td><td>{{x.count}}</td><td>{{x.weak if 'secondary' in m else '—'}}</td><td>{{x.gaps}}</td><td>{{x.seconds}}</td><td>{{x.distance}}</td><td>{{x.speed if x.speed!=none else '—'}}</td><td>{{x.still}}</td>
+<td>{% if x.event %}{{tag('疑似静物' if x.event.static else '低位移待回看','blue' if x.event.static else 'gold')}}{% elif x.still>=5 %}{{tag('低位移达 5 秒','gold')}}{% else %}—{% endif %}</td>
+<td>{% if x.event %}<button type="button" class="btn" data-jump="{{x.id}}" aria-label="回看轨迹 {{x.id}}">{{'%.2f'|format((x.event.start-1)/m.fps)}} – {{'%.2f'|format((x.event.end-1)/m.fps)}}</button>{% else %}—{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<p>低位移按中心持续处于起点周围画宽 1.5% 范围内的时间计算。低分续跟点用于连接轨迹，不参与分类投票，并重置低位移计时。优先回看有画面变化的达标区间。</p></article>
+<script type="application/json" id="motion">{{m|tojson}}</script><script defer src="{{asset('tracks.js')}}"></script>
+{% else %}<article>{{empty('暂无逐帧坐标。请用两阶段方案检测视频，旧记录需要重新检测。','/videos','视频检测')}}</article>{% endif %}{% endblock %}

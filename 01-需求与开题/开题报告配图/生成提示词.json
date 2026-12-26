@@ -1,0 +1,40 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "assets": [
+    {
+      "file": "第04页_选题背景_散养鸡养殖环境",
+      "where": "第4页左侧大图",
+      "prompt": "Use case: photorealistic-natural. Create one landscape 4:3 editorial photograph for a Chinese undergraduate research proposal presentation about free-range chicken health monitoring. Scene: a plausible small Chinese free-range poultry farm, eight yellow-feathered chickens with anatomically correct legs, wings and combs naturally foraging across dry soil and sparse green grass, simple wooden coop and wire fence softly blurred behind. Camera at chicken eye level, moderate depth of field, soft natural morning light, earthy brown and restrained forest green palette. Chickens occupy central 75 percent so image can be cropped into a rectangle. High quality, credible documentary photographic style, no text, no labels, no detection boxes, no logos, no watermark, no infographic, no montage, no diseased or dead birds."
+    },
+    {
+      "file": "第06页_模块01_鸡头外观特征",
+      "where": "第6页第一张卡片底部",
+      "prompt": "Use case: photorealistic-natural. Generate a single landscape 16:9 close-up photograph of the side profile of a yellow-feathered free-range chicken's head and upper neck for an academic slide about visible head features. Clearly defined red comb, eye, beak and fine feather texture, correct realistic anatomy, chicken head centered and almost fills frame with comfortable margins. Soft diffuse daylight, dark green farm vegetation bokeh background, neutral accurate colors. Serious agricultural documentary photography, not commercial stock advertising. No text, no arrows, no labels, no detection overlays, no watermark, no blood, no injury."
+    },
+    {
+      "file": "第06页_模块02_鸡只检测示意",
+      "where": "第6页第二张卡片底部",
+      "prompt": "Use case: scientific-educational. Create a single landscape 16:9 photograph-style conceptual illustration of chicken object detection for a research proposal, NOT an actual experiment result. Three realistic yellow-feathered chickens standing on dry farm ground, each bird fully visible and clearly separated. Add one precise thin dark green rectangular bounding box around each complete chicken, all boxes correctly enclose each bird. Subtle realistic outdoor background, soft natural daylight, clean readable composition even as a small card thumbnail. Only the boxes, absolutely no text, confidence scores, legends, statistics, arrows, computer frame or watermark. Anatomically correct birds. Forest green scientific presentation palette."
+    },
+    {
+      "file": "第06页_模块03_视频跟踪示意",
+      "where": "第6页第三张卡片底部",
+      "prompt": "Use case: scientific-educational. Create one landscape 16:9 photo-realistic conceptual frame illustrating multi-object chicken tracking for an academic research proposal. Slightly elevated surveillance camera viewpoint over four distinct yellow-feathered free-range chickens walking on soil and short grass. Each bird enclosed by a thin accurate green bounding box, one per bird, with small simple readable tags exactly '#01', '#02', '#03', '#04' above their respective boxes. Tiny short dotted motion tails behind two birds to communicate local trajectory tracking. Not actual experimental evidence. No additional text, no confidence numbers, no graphs, no dashboard, no watermark, no frame decorations. Natural daylight, subdued green and earth tones, anatomically correct distinct birds, clear thumbnail readability."
+    },
+    {
+      "file": "第06页_模块04_生长称重管理",
+      "where": "第6页第四张卡片底部",
+      "prompt": "Use case: photorealistic-natural. Generate one landscape 16:9 agricultural documentary-style photograph illustrating manual sample weighing for free-range chicken growth records. One calm yellow-feathered chicken standing naturally on a broad flat livestock weighing platform at a small farm workbench, a farm worker's gloved hands gently nearby without restraining or distressing the chicken. Beside it a simple clipboard with blank ruled record sheet and a pen. Background softly shows green fenced chicken run. Scale display angled away and not legible, no fabricated weight values. Soft daylight, believable materials, forest green accents, correct chicken anatomy, no text, no logos, no watermark, no medical instruments, no charts, no photoreal fake software screen."
+    },
+    {
+      "file": "第07页_国外研究综述_监控视觉示意",
+      "where": "第7页中间竖向图片",
+      "prompt": "Use case: scientific-educational. Create ONE portrait 2:3 realistic photograph-style conceptual poultry camera-monitoring illustration for the narrow central image in a green academic presentation. View diagonally down across a small free-range chicken run: five yellow-feathered chickens naturally dispersed on earth and short grass, simple fence and vegetation at rear. Three clearly visible birds have thin restrained green bounding rectangles, correctly aligned around each whole bird; remaining chickens naturally further back. A small compact surveillance camera is visible in the upper corner attached to a simple wooden support, pointing toward the run, without dominating the photo. No smartphone border, no computer dashboard, no titles, no numbers, no claims, no charts, no fake UI, no watermark. Realistic soft daylight, subtle forest green and earth tones, uncluttered centered composition, anatomically correct chickens. This is an AI conceptual illustration, not research evidence."
+    },
+    {
+      "file": "第15页_关键技术_两阶段识别示意",
+      "where": "第15页左侧图片",
+      "prompt": "Use case: scientific-educational. Generate ONE square photograph-style conceptual illustration for a thesis proposal slide on two-stage chicken detection and health-state classification. Four realistic yellow-feathered chickens on dry farm soil with subtle blurred green vegetation background. Three alert standing birds enclosed in thin green rectangular bounding boxes. One naturally crouching quiet chicken enclosed in a thin muted amber box to symbolize a case needing human review, no actual disease diagnosis. Each box encloses the whole corresponding bird accurately; birds easily distinguished with no severe overlaps. Professional understated computer vision visualization, no text, no labels, no percentages, no experimental metrics, no diagrams or panels, no arrows, no graphic decorations or watermark. Natural daylight and anatomically correct birds, centered composition suitable for square crop."
+    }
+  ]
+}

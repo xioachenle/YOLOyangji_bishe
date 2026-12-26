@@ -1,0 +1,140 @@
+{
+ "model_info": {
+  "detector": {
+   "path": "D:\\bishe_env\\runs\\detector_v1\\weights\\best.pt",
+   "size_mb": 6.2,
+   "params": 3138003,
+   "params_m": 3.14,
+   "names": [
+    "chicken"
+   ]
+  },
+  "classifier": {
+   "path": "D:\\bishe_env\\runs\\classifier_v2\\weights\\best.pt",
+   "size_mb": 2.8,
+   "params": 1440850,
+   "params_m": 1.44,
+   "names": [
+    "healthy",
+    "sick"
+   ]
+  },
+  "single": {
+   "path": "D:\\bishe_env\\runs\\full_v1\\weights\\best.pt",
+   "size_mb": 6.2,
+   "params": 3138246,
+   "params_m": 3.14,
+   "names": [
+    "healthy_chicken",
+    "sick_chicken"
+   ]
+  }
+ },
+ "load_time_s": {
+  "detector": 0.023,
+  "classifier": 0.012,
+  "single": 0.024
+ },
+ "two_stage_by_imgsz": [
+  {
+   "imgsz": 480,
+   "det_ms_avg": 127.6,
+   "cls_ms_avg": 76.2,
+   "total_ms_avg": 204.7,
+   "fps": 4.88,
+   "objs_avg": 5.1,
+   "n": 30
+  },
+  {
+   "imgsz": 640,
+   "det_ms_avg": 299.9,
+   "cls_ms_avg": 132.4,
+   "total_ms_avg": 433.2,
+   "fps": 2.31,
+   "objs_avg": 5.1,
+   "n": 30
+  },
+  {
+   "imgsz": 800,
+   "det_ms_avg": 339.7,
+   "cls_ms_avg": 126.7,
+   "total_ms_avg": 467.3,
+   "fps": 2.14,
+   "objs_avg": 5.0,
+   "n": 30
+  },
+  {
+   "imgsz": 1024,
+   "det_ms_avg": 437.7,
+   "cls_ms_avg": 138.7,
+   "total_ms_avg": 577.6,
+   "fps": 1.73,
+   "objs_avg": 5.9,
+   "n": 30
+  }
+ ],
+ "single_stage_640": {
+  "total_ms_avg": 311.9,
+  "fps": 3.21,
+  "n": 30
+ },
+ "video": {
+  "frames": 212,
+  "sampled": 106,
+  "elapsed_s": 42.9,
+  "fps_overall": 4.94,
+  "fps_sampled": 2.47,
+  "infer_ms": 336,
+  "resolution": "960x540"
+ },
+ "throughput": [
+  {
+   "n": 1,
+   "elapsed_s": 0.57,
+   "per_img_ms": 573.5,
+   "img_per_s": 1.74
+  },
+  {
+   "n": 10,
+   "elapsed_s": 5.13,
+   "per_img_ms": 513.1,
+   "img_per_s": 1.95
+  },
+  {
+   "n": 50,
+   "elapsed_s": 26.91,
+   "per_img_ms": 538.1,
+   "img_per_s": 1.86
+  }
+ ],
+ "memory": {
+  "baseline_mb": 647.5,
+  "after_10_infer_mb": 647.9
+ },
+ "by_size": [
+  {
+   "bucket": "<32px",
+   "gt": 15,
+   "hit": 9,
+   "recall": 0.6
+  },
+  {
+   "bucket": "32-64px",
+   "gt": 79,
+   "hit": 58,
+   "recall": 0.7342
+  },
+  {
+   "bucket": "64-128px",
+   "gt": 218,
+   "hit": 192,
+   "recall": 0.8807
+  },
+  {
+   "bucket": ">=128px",
+   "gt": 315,
+   "hit": 294,
+   "recall": 0.9333
+  }
+ ]
+}

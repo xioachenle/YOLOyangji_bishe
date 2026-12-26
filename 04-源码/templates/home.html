@@ -1,0 +1,43 @@
+{% extends 'base.html' %}{% block layout %}field-page{% endblock %}{% block content %}
+{% set active=areas|rejectattr('ended')|list %}
+<section class="hero">
+ <div class="hero-copy"><div class="eyebrow">今日牧场 · {{today.month}}月{{today.day}}日 周{{'一二三四五六日'[today.weekday()]}}</div>
+ <h2 class="hero-title">开栏巡一圈，<br>看看鸡群的<span class="scribble">精气神</span>。</h2>
+ <p class="hero-reminder">{{icon('pin',15)}}<span><b>今日提醒</b>　{% if pending %}还有 {{pending}} 条告警待处理，记得查看原图。{% elif not active %}先登记一个在养批次，方便跟踪鸡群生长。{% else %}巡栏时留意鸡群活动，及时记录抽样体重。{% endif %}</span></p>
+ <div class="hero-actions"><a class="btn rust lg" href="/images"> {{icon('scan-line',18)}}开始一次巡拍识别</a></div>
+ <div class="hero-meta"><span><b class="num">{{active|length}}</b> 个在养批次</span><i></i><span>入栏合计 <b class="num">{{active|sum(attribute='size')}}</b> 只</span><i></i><span>已启用设备 <b class="num">{{stations}}</b> 台</span></div></div>
+ <div class="hero-art" id="panorama" aria-hidden="true"><span class="hero-seal">宜巡栏<br>宜称重</span></div>
+</section>
+<section class="home-remind" aria-label="养殖提醒与手册">
+ <div class="hr-tip"><span class="hr-icon">{{icon('lightbulb',22)}}</span><div><div class="eyebrow no-rule">今日养殖提醒 · {{tip.tag}}</div><p>{{tip.text}}</p></div><a class="btn" href="/handbook">打开养殖手册 {{icon('arrow-right',15)}}</a></div>
+ {% if home_tasks %}<div class="hr-tasks">
+  <a class="hr-tasks-head" href="/tasks">{{icon('list-checks',16)}}<b>今日待办</b><span>{{home_tasks.total}} 项{% if home_tasks.overdue %} · 逾期 {{home_tasks.overdue}} 项{% endif %}</span>{{icon('arrow-right',14)}}</a>
+  {% for t in home_tasks.rows %}<a class="hr-task{{' overdue' if t.overdue}}" href="{{t.url}}"><i></i><span>{{t.title}}</span><small>{{t.due.strftime('%m-%d') if t.due else ''}}{% if t.overdue and t.due and t.due<today %} · 已逾期{% endif %}</small></a>{% endfor %}
+ </div>{% endif %}
+ <div class="hr-guides">{% for c in guide_cats[:4] %}<a href="/handbook?cat={{c.key}}"><span class="hr-g-icon">{{icon(c.icon,20)}}</span><span><b>{{c.name}}</b><small>{{c.tagline}}</small></span></a>{% endfor %}</div>
+ {% if notices %}<div class="hr-notices"><div class="hr-notices-bar">{{icon('megaphone',15)}}<b>平台提醒</b><span>来自青禾牧场平台的季节提醒与管理建议</span></div>{% for n in notices %}<a class="hr-notice lv-{{n.level}}" href="/handbook#notices"><span class="hr-n-tag">{{{'farm':'养殖提醒','disease':'疫病防控','weather':'季节气象','platform':'平台公告'}.get(n.category,n.category)}}</span><b>{{n.title}}</b><span>{{n.body|truncate(52,true,'…')}}</span>{{icon('arrow-right',14)}}</a>{% endfor %}</div>{% endif %}
+</section>
+{% if end!=today %}<p class="mt-18">演示历史 · 巡检统计截至 {{end}}</p>{% endif %}
+<div class="kpi-grid mt-18">
+{% for name,n,u,key,symbol,tone,color,sub in [
+('本期巡检',data.tasks,'次','counts','scan-line','pine','#2C6C4F','较上期 %+.0f 次'|format(data.tasks-previous)),
+('识别总数',data.total,'只次','numbers','feather','sky','#4D8593','健康 %s · 疑似 %s'|format(data.healthy,data.sick)),
+('外观健康率',data.rate if data.total else '—','%','rates','heart-pulse','ochre','#D49A3A','按识别只次统计'),
+('待处置告警',open_count,'条','alerts','bell','rust','#C75B38','待处理 %s · 观察中 %s'|format(open_count-watching,watching))] %}
+<article class="kpi-card tone-{{tone}}"><div class="kpi-top"><span class="kpi-label">{{name}}</span><span class="kpi-icon">{{icon(symbol,18)}}</span></div>
+<div class="kpi-main"><strong class="num">{{n}}</strong><span class="kpi-unit">{{u}}</span></div>
+<div class="kpi-foot"><span class="kpi-sub">{{sub}}</span><span class="kpi-spark" title="{{'每日出现疑似异常的巡检次数' if key=='alerts' else name}}" data-spark="{{data[key]|tojson}}" data-color="{{color}}"></span></div></article>{% endfor %}</div>
+<div class="section-bar"><div><div class="eyebrow">巡检概况</div><h2 class="h2">这 {{days}} 天，牧场发生了什么</h2></div>
+<div class="row wrap"><select class="select sm" id="area" aria-label="筛选养殖批次"><option value="">全部批次</option>{% for b in areas %}<option value="{{b.id}}" {{'selected' if request.args.batch==b.id|string}}>{{b.zone}} · {{b.name}}</option>{% endfor %}</select>
+<div class="seg" aria-label="统计周期">{% for d in [7,14,30] %}<button data-days="{{d}}" aria-pressed="{{'true' if d==days else 'false'}}">{{d}} 天</button>{% endfor %}</div></div></div>
+<div class="grid g-main"><article class="card pad"><div class="card-head"><div><div class="eyebrow no-rule">识别只次 · 按日汇总</div><h3 class="h2">健康巡检趋势</h3></div><div class="chart-legend"><span><i style="background:#2C6C4F"></i>健康</span><span><i style="background:#C75B38"></i>疑似异常</span></div></div>
+<div class="chart-box" id="trendChart"></div><div class="card-foot">同一只鸡多次入镜会重复计入识别只次。悬停或轻触曲线可查看当日明细。</div></article>
+<article class="card pad"><div class="card-head"><div><div class="eyebrow no-rule">外观筛查结果</div><h3 class="h2">鸡群健康构成</h3></div>{{icon('chart-pie',18)}}</div>
+<div class="donut-layout"><div id="donutChart" class="donut-chart"></div><div class="donut-legend">
+{% for key,n,c in [('健康只次',data.healthy,'#2C6C4F'),('疑似异常',data.sick,'#C75B38'),('本期巡检',data.tasks,'#D49A3A')] %}<div class="donut-leg"><span><i style="background:{{c}}"></i>{{key}}</span><b class="num">{{n}}</b></div>{% endfor %}</div></div>
+<div class="card-foot">外观分类仅用于健康筛查，疑似异常需人工复核。</div></article></div>
+<div class="grid g-main mt-18"><article class="card pad"><div class="card-head"><h3 class="h2">最近巡检</h3><a class="link-btn" href="/records">全部识别记录 {{icon('arrow-right',14)}}</a></div><div class="work">{{records(rows,True)}}</div></article>
+<article class="card pad"><div class="card-head"><h3 class="h2">待办告警</h3><a class="link-btn" href="/alerts">全部告警 {{icon('arrow-right',14)}}</a></div>
+<div class="todo-list">{% for a in issues %}{% set r=a.record %}<a class="todo-item" href="/alert/{{a.id}}"><span class="todo-flag {{'high' if a.state=='pending'}}"></span><span class="todo-main"><b>{{r.batch.zone if r.batch else '未分区'}} · {{r.sick}} 只疑似异常</b><small>{{r.name}}</small></span><span class="todo-meta">{{status[a.state]}}<small class="num">{{r.at.strftime('%m-%d %H:%M')}}</small></span></a>{% else %}暂无待办告警{% endfor %}</div></article></div>
+{% if user.login=='demo' %}<p class="card-foot">演示账号包含模型实测结果与模拟养殖资料，登录页可一键体验用户端。</p>{% endif %}
+<script id="overviewData" type="application/json">{{data|tojson}}</script>{% endblock %}

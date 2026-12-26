@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block content %}
+<div class="sectionbar"><a class="link" href="/alerts">{{icon('arrow-left',16)}}告警台账</a><a class="btn" href="/record/{{r.id}}">查看原始检测</a></div>
+<div class="grid widegrid"><article class="stack"><div class="heading"><h2>告警 #{{a.id}} · {{r.sick}} 只疑似异常</h2>{{tag(status[a.state],'red' if a.state=='pending' else 'gold' if a.state=='watch' else 'green')}}</div>
+{% include 'media.html' %}
+<p>{{r.name}}　{{r.batch.name if r.batch else '未关联'}}　{{r.at.strftime('%Y-%m-%d %H:%M')}}　{{a.level}}告警</p>
+<h3>处置历史</h3><div>{% for e in a.events|reverse %}<div class="timeline"><b>{{e.action}}</b> {{tag('演示','blue') if e.demo}}<p>{{e.actor}} · {{e.at.strftime('%Y-%m-%d %H:%M')}}</p><div>{{e.note}}</div>{% if e.due %}<p>计划复查 {{e.due}}</p>{% endif %}{% if e.evidence_id %}<a class="link" href="/record/{{e.evidence_id}}">复查依据 #{{e.evidence_id}}</a>{% endif %}</div>{% endfor %}
+<div class="timeline">模型生成告警<p>{{r.at.strftime('%Y-%m-%d %H:%M')}}</p></div></div></article>
+{% if manage %}<article><div class="heading"><h2>记录处置</h2>{{icon('clipboard-check')}}</div>
+<form method="post" class="stack"><input type="hidden" name="revision" value="{{a.revision}}">
+<label>复核操作<select name="action" id="action">{% for k,v in allowed.items() %}<option value="{{k}}">{{v}}</option>{% endfor %}</select></label>
+<label>处置说明<textarea name="note" maxlength="800" required placeholder="填写观察情况、复查结果或误报原因"></textarea></label>
+{% if a.state in ['pending','watch'] %}<label id="due">计划复查日（可选）<input type="date" name="due" min="{{today}}"></label>{% endif %}
+{% if a.state=='watch' %}<label>后续检测依据<select name="evidence"><option value="">暂不关联</option>{% for x in options %}<option value="{{x.id}}">#{{x.id}} · {{x.at.strftime('%m-%d')}} {{x.name}}</option>{% endfor %}</select></label>{% endif %}
+<p>保存后将记录操作人和时间。处理历史及关联的巡检依据会保留。</p><button class="primary">保存处置</button></form></article></div>
+<script>document.getElementById('action').onchange=function(){let d=document.getElementById('due');if(d)d.hidden=['dismiss','close'].includes(this.value)}</script>{% else %}<article><h2>现场上报</h2><p>在预警中心补充观察记录，由管理员复核处理。</p><a class="btn" href="/warnings">前往预警中心</a></article></div>{% endif %}
+{% endblock %}

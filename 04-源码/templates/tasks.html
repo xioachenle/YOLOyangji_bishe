@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% from 'panels.html' import columns %}
+{% block content %}
+<div class="sectionbar"><div><h2>养殖任务日程</h2><p class="muted">自动待办来自免疫计划、休药期与称重提醒；也可以为饲养员手动安排巡栏、消毒、回访等任务。</p></div></div>
+<article><div class="heading"><h2>添加手动任务</h2></div>
+<form method="post" action="/tasks" class="filters">
+<label class="wide">任务内容<input name="title" required maxlength="80" placeholder="如 检查北坡区围网和遮雨棚"></label>
+<label>分类<select name="category">{% for k,v in categories.items() %}<option value="{{k}}">{{v}}</option>{% endfor %}</select></label>
+<label>关联批次<select name="batch"><option value="">不关联</option>{% for b in areas %}<option value="{{b.id}}">{{b.zone}} · {{b.name}}</option>{% endfor %}</select></label>
+<label>计划日期<input type="date" name="due_date" value="{{today}}" required></label>
+<label>备注<input name="note" maxlength="300" placeholder="选填"></label>
+<button class="primary">{{icon('plus',15)}}添加任务</button></form></article>
+<div class="grid widegrid">
+<article><div class="heading"><h2>系统自动提醒 · {{auto|length}} 条</h2><span class="muted">免疫逾期 / 7 天内到期 · 休药期 · 称重超期</span></div>
+{% if auto %}{% for a in auto %}<div class="fact"><span><b>{{a.title}}</b><small>{{a.detail}} · 计划 {{a.due}}</small></span><span class="line">{% if a.overdue %}{{tag('已逾期','red')}}{% else %}{{tag('待处理','gold')}}{% endif %}<a class="link" href="{{a.url}}">去处理 {{icon('arrow-right',14)}}</a></span></div>{% endfor %}
+{% else %}<p class="muted">当前没有到期的免疫、休药期或称重提醒。</p>{% endif %}
+<p class="muted">自动提醒根据批次日龄、用药记录与称重记录实时推算，不需要手动维护。</p></article>
+<article><div class="heading"><h2>手动待办 · {{pending|length}} 条</h2></div>
+{% if pending %}<div class="scroll"><table>{{columns(['任务','分类','批次','计划日期','操作'])}}<tbody>
+{% for t in pending %}<tr><td><b>{{t.title}}</b>{% if t.note %}<small class="sub">{{t.note}}</small>{% endif %}</td><td>{{categories.get(t.category,t.category)}}</td><td>{{t.batch.name if t.batch else '—'}}</td><td>{{t.due_date}} {% if t.due_date<today %}{{tag('已逾期','red')}}{% elif t.due_date==today %}{{tag('今天','gold')}}{% endif %}</td>
+<td><div class="line"><form method="post" action="/tasks/{{t.id}}/toggle"><button class="btn sm primary">{{icon('check',13)}}完成</button></form><form method="post" action="/tasks/{{t.id}}/delete" data-confirm="确认删除这条任务？"><button class="link">删除</button></form></div></td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{empty('没有手动待办任务')}}{% endif %}</article></div>
+<article><div class="heading"><h2>已完成任务 · 最近 {{done|length}} 条</h2></div>
+{% if done %}<div class="scroll"><table>{{columns(['任务','分类','批次','计划日期','完成时间','操作'])}}<tbody>
+{% for t in done %}<tr><td>{{t.title}}</td><td>{{categories.get(t.category,t.category)}}</td><td>{{t.batch.name if t.batch else '—'}}</td><td>{{t.due_date}}</td><td>{{t.done_at.strftime('%Y-%m-%d %H:%M') if t.done_at else '—'}}</td>
+<td><form method="post" action="/tasks/{{t.id}}/toggle"><button class="link">恢复待办</button></form></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted">还没有已完成的手动任务。</p>{% endif %}</article>
+{% endblock %}

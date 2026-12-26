@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% macro edit(b=None) %}<dialog id="batch{{b.id if b else 0}}"><div class="heading"><h2>{{'编辑' if b else '新增'}}批次</h2><button data-close class="square" aria-label="关闭">{{icon('x')}}</button></div>
+<form method="post" action="/batches{{'/'+b.id|string if b else ''}}" class="stack">
+<label>批次名称<input name="name" value="{{b.name if b else ''}}" required maxlength="40"></label>
+<div class="pair">{% for key,label in [('breed','品种'),('zone','鸡舍或散养区')] %}<label>{{label}}<input maxlength="40" name="{{key}}" value="{{b[key] if b else ''}}" required></label>{% endfor %}</div>
+<label>入栏日期<input name="entered" type="date" max="{{today}}" value="{{b.entered if b else today}}" required></label>
+<div class="pair"><label>入栏日龄（天）<input name="age" type="number" value="{{b.age if b else 0}}" min="0" max="3650" required></label>
+<label>入栏数量（只）<input name="size" type="number" min="1" max="1000000" value="{{b.size if b else ''}}" required></label></div><button class="primary">保存批次</button></form></dialog>{% endmacro %}
+{% block layout %}field-page{% endblock %}{% block content %}
+{% set active=areas|rejectattr('ended')|list %}
+<div class="page-head"><div><div class="eyebrow">FLOCKS / 养殖批次</div><h2 class="display page-title">一批鸡，一本明白账。</h2><p class="lede">从入栏到结束，按批次查看抽样体重、外观健康率和巡检记录。</p></div>
+{% if manage %}<button data-open="batch0" class="btn primary">{{icon('plus')}}新增批次</button>{% endif %}</div>
+<div class="summary-strip card mt-18">{% for name,n,unit in [('在养批次',active|length,'个'),('在养批次入栏合计',active|sum(attribute='size'),'只'),('已结束批次',areas|length-active|length,'个'),('近 30 天全场外观健康率',rate if rate!=none else '—','%')] %}<div><span>{{name}}</span><b class="num">{{n}}</b><small>{{unit}}</small></div>{% endfor %}</div>
+{% if areas %}<div class="batch-tile-grid mt-18">{% for b in areas %}{% set s=stats[b.id] %}{% set color=loop.cycle('#285B45','#C75B38','#4D8593','#A96A1B') %}
+<article class="card batch-tile" style="--zone:{{color}};--zone-soft:{{color}}16"><span class="batch-glyph" aria-hidden="true">{{b.zone[0]}}</span>
+<div class="batch-tile-top"><span class="pill">{{icon('map-pin',14)}}{{b.zone}}</span><span class="stamp {{'muted' if b.ended}}">{{'已结束' if b.ended else '在养'}}</span></div>
+<h3 class="display batch-tile-name">{{b.name}}</h3><p class="batch-tile-meta">{{b.breed}} · {{b.entered}} 入栏 · 初始 {{b.age}} 日龄{{' · '+b.ended|string+' 结束' if b.ended}}{{' · 演示' if b.demo}}</p>
+<div class="batch-tile-facts">{% for name,n in [('入栏数量 / 只',b.size),('日龄 / 天',b.days()),('抽样均重 / g',s.avg or '—'),('外观健康率',s.rate|string+'%' if s.rate!=none else '—')] %}<div><span>{{name}}</span><b class="num">{{n}}</b></div>{% endfor %}</div>
+<div class="batch-tile-spark" data-spark="{{b.readings|map(attribute='avg')|list|tojson}}" data-color="{{color}}"></div>
+<div class="batch-tile-foot"><span>截至 {{s.end}} · 近 30 天未结告警 {{s.pending}} 条</span></div><div class="row wrap mt-16"><a class="btn sm primary" href="/growth?batch={{b.id}}">{{icon('sprout',16)}}生长档案</a><a class="btn sm" href="/records?batch={{b.id}}">检测记录</a>
+{% if manage %}<button class="btn sm" aria-label="编辑批次" data-open="batch{{b.id}}">{{icon('pencil-line',14)}}编辑</button><form method="post" action="/batches/{{b.id}}" data-confirm="确认{{'恢复' if b.ended else '结束'}}该批次？历史资料会保留。"><button class="link-btn" name="toggle" value="1">{{'恢复在养' if b.ended else '结束批次'}}</button></form>{% endif %}</div></article>{% endfor %}</div>
+{% else %}<div class="work mt-18"><article>{{empty('请先新建养殖批次，记录入栏信息')}}</article></div>{% endif %}
+{% if manage %}<div class="work">{{edit()}}{% for b in areas %}{{edit(b)}}{% endfor %}</div>{% endif %}{% endblock %}

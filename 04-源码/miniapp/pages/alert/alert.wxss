@@ -1,0 +1,10 @@
+.media-box { border-radius: 18rpx; overflow: hidden; border: 2rpx solid var(--line); background: var(--line-2); }
+.alert-img {
+  width: 100%;
+  display: block;
+  background: var(--line-2);
+  opacity: 0;
+  transform: scale(1.015);
+  transition: opacity .45s ease, transform .65s cubic-bezier(.22, .8, .28, 1);
+}
+.alert-img.on { opacity: 1; transform: none; }

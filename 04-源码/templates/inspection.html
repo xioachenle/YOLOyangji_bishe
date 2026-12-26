@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% block layout %}field-page{% endblock %}{% block content %}
+{% set video=request.path=='/videos' %}{% set image=request.path=='/images' %}
+<div class="page-head"><div><div class="eyebrow">AI INSPECT / 巡拍识别</div><h2 class="display page-title">{{'跟着镜头，看鸡群怎么动。' if video else '让模型先替你数一遍鸡。'}}</h2>
+<p class="lede">{{'视频按帧采样，两阶段方案使用 ByteTrack 跟踪目标。' if video else '选择巡场素材，定位鸡只并筛查外观异常。'}}识别完成后自动留档，检出疑似异常会生成告警。</p></div>
+<span class="stamp info flat">{{icon('cpu',14)}}本地模型推理</span></div>
+<div class="detect-layout mt-18"><article class="card detect-main"><div class="detect-tabs">
+<div class="seg">{% for url,i,name in [('/images','image','图片识别'),('/videos','video','视频巡检'),('/live','camera','实时监控')] %}<a class="btn sm {{'primary' if request.path==url else 'line'}}" data-softnav href="{{url}}{% if request.args.batch %}?batch={{request.args.batch|urlencode}}{% endif %}">{{icon(i,14)}}{{name}}</a>{% endfor %}</div><span class="xsmall muted">支持拖放 · 单次最多 40 个文件，合计 300 MB</span></div>
+<div class="detect-stage" id="drop"><div class="stage-canvas"><div class="img-frame">
+<img id="preview" alt="上传预览" hidden><video id="clip" controls muted playsinline hidden></video>
+<span class="scan-beam" hidden></span>{% for c in ['tl','tr','bl','br'] %}<span class="stage-corner {{c}}"></span>{% endfor %}
+<label class="stage-chip" for="file">{{icon('scan-line',14)}}<span id="chip">选择素材</span></label></div></div>
+<div class="stage-bar"><div class="stage-meta"><span class="stage-name" id="prompt"></span><span class="stage-file" id="queue"></span></div><button class="btn sm" id="clear">清空选择</button></div></div>
+<div class="sample-section"><div class="row between wrap"><span class="field-label">选择素材</span><span class="xsmall muted">{% if not video %}JPG / PNG / BMP / WebP {% endif %}{% if not image %}MP4 / AVI / MOV / MKV / WebM{% endif %}</span></div>
+<div class="sample-strip">{% for f,s,desc in [('healthy_00402.jpg','鸡群图片','巡拍样例'),('sick_00770.jpg','异常图片','外观筛查样例'),('sample.mp4','测试视频','照片平移生成')] if (not image or not f.endswith('mp4')) and (not video or f.endswith('mp4')) %}
+<button class="sample-card" data-sample="{{f}}"><img alt="" src="/sample/{{f if not f.endswith('mp4') else 'healthy_00482.jpg'}}"><span class="sample-info"><b>{{s}}</b><small>{{desc}}</small></span></button>{% endfor %}
+<button id="uploadCard" class="sample-card sample-upload"><span class="upload-ico">{{icon('upload',20)}}</span><span class="sample-info"><b>上传本地素材</b><small>支持批量选择</small></span></button></div>
+<input type="file" id="file" multiple hidden accept="{{'.mp4,.avi,.mov,.mkv,.webm' if video else '.jpg,.jpeg,.png,.bmp,.webp' if image else '.jpg,.jpeg,.png,.bmp,.webp,.mp4,.avi,.mov,.mkv,.webm'}}"></div>
+</article><aside class="card pad detect-side"><div class="card-head"><div><div class="eyebrow no-rule">识别设置</div><h3 class="h2">巡检参数</h3></div><span class="pill plain">{{icon('shield',13)}}本地</span></div>
+<form id="settings"><label class="field"><span>关联养殖批次</span><select class="select" name="batch"><option value="">暂不关联</option>{% for b in areas %}<option value="{{b.id}}" {{'selected' if request.args.batch==b.id|string}}>{{b.zone}} · {{b.name}}</option>{% endfor %}</select></label>
+{% if admin %}<div class="field mt-12"><span>识别方案</span><select name="mode" class="mode-value" tabindex="-1" aria-label="识别方案"><option value="two">两阶段</option><option value="single" {{'selected' if cfg.mode=='single'}}>单阶段</option></select>
+<div class="scheme-grid">{% for mode,n,d in [('two','两阶段','先检测定位，再判健康 · 推荐'),('single','单阶段','直接输出目标位置和类别')] %}<button type="button" class="scheme-card" data-scheme="{{mode}}"><span class="scheme-radio"></span><span><b>{{n}}</b><small>{{d}}</small></span></button>{% endfor %}</div></div>
+<div class="field mt-14"><div class="row between"><label for="detConf">检测置信度阈值</label><output class="num conf-val" id="confVal">{{cfg.conf}}</output></div>
+<input type="range" id="detConf" name="conf" min="0.05" max="0.90" step="0.01" value="{{cfg.conf}}" oninput="this.form.querySelector('output').value=Number(this.value).toFixed(2)"><div class="range-ends"><span>0.05 · 更灵敏</span><span>0.90 · 更严格</span></div></div>
+{% if not image %}<label class="field mt-12"><span>视频处理上限 · 每两帧采样一次</span><select class="select" name="limit">{% for n in [150,300,600] %}<option value="{{n}}" {{'selected' if cfg.limit==n}}>{{n}} 帧</option>{% endfor %}</select></label>{% endif %}
+{% else %}<p class="side-note">沿用本场{{'两阶段' if cfg.mode=='two' else '单阶段'}}方案，置信度 {{cfg.conf}}，视频上限 {{cfg.limit}} 帧。</p>{% endif %}</form>
+<div class="param-list"><div><span>两阶段异常判定阈值</span><b class="num">{{cfg.threshold}}</b></div><div><span>结果存储</span><b>本机 · 自动留档</b></div></div>
+<button class="btn primary lg block" id="run">{{icon('scan-line',17)}}开始识别</button><div id="progress" role="status"></div><div id="outcomes"></div>
+<p class="side-note">{{icon('info',15)}}<span>首次识别需加载模型。外观筛查结果仅供参考，疑似异常请查看原图并人工复核。</span></p></aside></div>
+<script defer src="{{asset('detect.js')}}"></script><script defer src="{{asset('softnav.js')}}"></script>{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% from 'panels.html' import cards, chart, columns %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">DATA / 平台数据统计</div><h2 class="display page-title">数据在说话。</h2><p class="lede">汇总全部用户端的检测、告警、批次、称重与环境数据；管理端只做统计查看，不提供检测功能。</p></div>
+<div class="page-head-side"><div class="tabs" role="navigation" aria-label="统计周期">{% for n in [7,14,30] %}<a class="{{'on' if days==n}}" href="?days={{n}}">{{n}} 天</a>{% endfor %}</div><a class="btn" href="?days={{days}}&export=1">{{icon('download',16)}}导出 Excel</a></div></div>
+{{cards([('累计检测',o.inspections,'次','scan-line'),('检出只次',o.targets,'只次','feather'),('疑似异常只次',o.sick,'只次','triangle-alert'),('告警 / 未结',o.alerts|string+' / '+o.pending|string,'条','bell')])}}
+<p class="console-hint">{{icon('database',15)}}<span>养殖批次 <b>{{o.batches}}</b> 个（在养 {{o.open_batches}}）· 称重记录 <b>{{o.weighings}}</b> 次 · 监测设备 <b>{{o.devices}}</b> 台 · 环境读数 <b>{{o.readings}}</b> 条</span></p>
+<div class="grid widegrid">
+<article><div class="heading"><h2>检测与疑似异常趋势</h2><span class="muted">近 {{days}} 天 · 按日统计</span></div>
+{{chart({'labels':o.series.labels,'series':{'检测次数':o.series.detections,'疑似异常只次':o.series.sick}})}}
+<p>检测次数按用户提交的巡检记录统计，疑似异常只次为模型外观筛查结果，仅供参考，不代表确诊。</p></article>
+<article><div class="heading"><h2>检测类型分布</h2><span class="muted">累计</span></div>
+{{chart({'labels':kind_rows|map(attribute=0)|list,'series':{'检测次数':kind_rows|map(attribute=1)|list},'bars':True})}}
+<p>图片检测用于单张照片，视频检测支持两阶段跟踪，摄像头与演示帧来自实时监控页。</p></article></div>
+<article><div class="heading"><h2>各用户数据量 · {{o.rows|length}} 人</h2><span class="muted">按累计检测次数排序</span></div>
+<div class="scroll"><table>{{columns(['用户','养殖场','批次','巡检次数','检出只次','疑似异常只次','外观健康率','告警','未结告警','状态'])}}<tbody>
+{% for r in o.rows %}{% set a=r.account %}<tr>
+<td><a class="user-cell" href="/admin/users/{{a.id}}"><span><b>{{a.name}}</b><small>{{a.login}}</small></span></a></td><td>{{a.farm}}</td>
+<td>{{r.batches}}</td><td>{{r.detections}}</td><td>{{r.targets}}</td><td>{{r.sick}}</td>
+<td>{{r.rate|string+'%' if r.rate!=none else '—'}}</td><td>{{r.alerts}}</td><td>{{r.pending}}</td>
+<td>{{tag('已停用','red') if a.disabled else tag('正常','green')}}</td></tr>{% else %}<tr><td colspan="10">{{empty('暂无用户数据')}}</td></tr>{% endfor %}
+</tbody></table></div></article>
+<article><div class="heading"><h2>最新用户检测</h2><span class="muted">只读展示 · 不提供检测操作</span></div>
+{% if o.recent %}<div class="scroll"><table>{{columns(['时间','用户','养殖场','文件','类型','目标数','疑似异常','结果'])}}<tbody>
+{% for x,a in o.recent %}<tr><td>{{x.at.strftime('%m-%d %H:%M')}}</td><td><a class="link" href="/admin/users/{{a.id}}">{{a.name}}</a></td><td>{{a.farm}}</td><td>{{x.name}}</td><td>{{kinds.get(x.kind,x.kind)}}{{' · 演示' if x.demo}}</td><td>{{x.total}}</td><td>{{x.sick}}</td><td>{{tag('疑似异常','red') if x.sick else tag('健康','green') if x.total else tag('未检出','gray')}}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">暂无检测记录</p>{% endif %}</article>
+{% endblock %}

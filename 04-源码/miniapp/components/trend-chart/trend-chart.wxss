@@ -1,0 +1,6 @@
+.tc { width: 100%; position: relative; }
+.tc-legend { display: flex; flex-wrap: wrap; gap: 12rpx 28rpx; margin-bottom: 12rpx; }
+.tc-leg { display: flex; align-items: center; font-size: 22rpx; color: #6C796E; }
+.tc-dot { width: 18rpx; height: 18rpx; border-radius: 50%; margin-right: 10rpx; box-sizing: border-box; }
+.tc-canvas { width: 100%; display: block; }
+.tc-empty { position: absolute; left: 0; right: 0; top: 50%; text-align: center; color: #8C958A; font-size: 24rpx; }

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% from 'panels.html' import columns %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">USERS / 用户列表</div><h2 class="display page-title">每一位场主，都在这里。</h2><p class="lede">共 {{counts.all}} 个用户账号：正常 {{counts.active}} 个，已停用 {{counts.disabled}} 个，其中演示账号 {{counts.demo}} 个。停用或重置密码的操作会记入日志。</p></div></div>
+<form class="filters" method="get">
+<label>搜索用户<input name="q" value="{{q}}" placeholder="账号 / 姓名 / 养殖场"></label>
+<label>账号状态<select name="state"><option value="">全部</option><option value="active" {{'selected' if state=='active'}}>正常</option><option value="disabled" {{'selected' if state=='disabled'}}>已停用</option><option value="demo" {{'selected' if state=='demo'}}>演示账号</option></select></label>
+<label>排序<select name="sort"><option value="new" {{'selected' if sort=='new'}}>最近注册</option><option value="active" {{'selected' if sort=='active'}}>最近活跃</option><option value="detect" {{'selected' if sort=='detect'}}>检测最多</option></select></label>
+<button class="primary">{{icon('search',16)}}筛选</button><a class="btn" href="/admin/users">重置</a></form>
+<article><div class="scroll"><table>{{columns(['用户','养殖场','注册时间','活跃分层','近 30 天活跃','累计检测','最近活跃','状态','操作'])}}<tbody>
+{% for r in rows %}{% set a=r.account %}<tr>
+<td><a class="user-cell" href="/admin/users/{{a.id}}"><span class="avatar sm">{{a.name[0]}}</span><span><b>{{a.name}}</b><small>{{a.login}}{{' · 演示' if a.demo}}</small></span></a></td>
+<td>{{a.farm}}</td><td>{{a.created.strftime('%Y-%m-%d') if a.created else '—'}}</td>
+<td>{{tag(r.tier[0],r.tier[1])}}</td><td>{{r.active_days}} 天</td><td>{{r.detections}}</td>
+<td>{{r.last.strftime('%m-%d %H:%M') if r.last else '从未活跃'}}</td>
+<td>{{tag('已停用','red') if a.disabled else tag('正常','green')}}</td>
+<td class="ops-cell"><a class="link" href="/admin/users/{{a.id}}">详情</a>
+<form method="post" action="/admin/users/{{a.id}}/status"{% if not a.disabled %} data-confirm="确认停用 {{a.name}} 的账号？停用后该用户将无法登录。"{% endif %}><input type="hidden" name="action" value="{{'enable' if a.disabled else 'disable'}}"><button class="{{'primary' if a.disabled else 'danger'}}">{{'启用' if a.disabled else '停用'}}</button></form></td></tr>{% else %}<tr><td colspan="9">{{empty('没有符合条件的用户')}}</td></tr>{% endfor %}
+</tbody></table></div>{{pagebar(page,pages,total)}}</article>
+{% endblock %}

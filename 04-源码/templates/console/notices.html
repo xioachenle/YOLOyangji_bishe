@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% from 'panels.html' import columns %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">NOTICES / 提醒公告管理</div><h2 class="display page-title">把关心，送到需要的人眼前。</h2><p class="lede">发布的养殖提醒会显示在目标用户「数据总览」首页和「养殖手册」顶部；可按全部用户、演示账号、新用户、沉睡用户或指定用户精准推送，并查看送达与已读情况。</p></div></div>
+<div class="grid widegrid">
+<article class="stack"><div class="heading"><h2>{{'编辑提醒' if edit else '发布新提醒'}}</h2>{% if edit %}<a class="btn" href="/admin/notices">取消编辑</a>{% endif %}</div>
+<form method="post" class="stack">
+{% if edit %}<input type="hidden" name="id" value="{{edit.id}}"><input type="hidden" name="op" value="update">{% else %}<input type="hidden" name="op" value="create">{% endif %}
+<label>标题<input name="title" required maxlength="80" value="{{edit.title if edit else ''}}" placeholder="例如：寒潮来袭，注意鸡舍保温和通风"></label>
+<div class="pair"><label>分类<select name="category">{% for k,v in kinds.items() %}<option value="{{k}}" {{'selected' if edit and edit.category==k}}>{{v}}</option>{% endfor %}</select></label>
+<label>级别<select name="level">{% for k,v in levels.items() %}<option value="{{k}}" {{'selected' if edit and edit.level==k}}>{{v}}</option>{% endfor %}</select></label></div>
+<div class="pair"><label>推送对象<select name="audience" id="audienceSel">{% for k,v in audiences.items() %}<option value="{{k}}" {{'selected' if edit and edit.audience==k}}>{{v}}</option>{% endfor %}</select></label>
+<label id="audienceUser" hidden>指定用户<select name="user_id">{% for a in users %}<option value="{{a.id}}" {{'selected' if edit and edit.user_id==a.id}}>{{a.farm}} · {{a.name}}（{{a.login}}）</option>{% endfor %}</select></label></div>
+<label>内容<textarea name="body" required maxlength="2000" rows="7" placeholder="写下具体、可执行的提醒，例如：气温骤降时先检查门窗和垫料，中午短时通风 10–15 分钟。">{{edit.body if edit else ''}}</textarea></label>
+<div class="line"><label class="check"><input type="checkbox" name="pinned" value="1" {{'checked' if edit and edit.pinned}}>置顶显示</label><label class="check"><input type="checkbox" name="active" value="1" {{'checked' if not edit or edit.active}}>在用户端显示</label></div>
+<button class="primary">{{icon('megaphone',16)}}{{'保存修改' if edit else '发布提醒'}}</button>
+</form>
+<p class="muted">温馨提示：涉及用药的内容请提醒用户遵医嘱并遵守休药期；平台管理端不提供诊疗处方。修改提醒后，用户需要重新“我已知晓”。</p></article>
+<article><div class="heading"><h2>全部提醒 · {{items|length}} 条</h2><span class="muted">置顶与生效中的排在前面</span></div>
+{% for n in items %}{% set st=stats.get(n.id, {}) %}<div class="notice-admin{{' off' if not n.active}}"><div class="notice-admin-head">
+<span class="notice-tags">{{tag(kinds.get(n.category,n.category),'gold' if n.level=='warn' else 'blue' if n.level=='tip' else 'gray')}}{{tag('置顶','red') if n.pinned}}{{tag('已隐藏','gray') if not n.active}}{{tag(audiences.get(n.audience,'全部用户'),'blue')}}</span>
+<b>{{n.title}}</b><small>{{n.author}} · 发布于 {{n.created.strftime('%Y-%m-%d %H:%M')}}{{' · 更新于 ' + n.updated.strftime('%Y-%m-%d %H:%M') if n.updated and n.updated!=n.created}}</small></div>
+<p>{{n.body}}</p>
+<p class="muted">送达 {{st.get('recipients',0)}} 人 · 已读 {{st.get('read',0)}} 人{% if n.audience=='user' and n.user_id %} · 指定用户编号 #{{n.user_id }}{% endif %}</p>
+<div class="line"><a class="btn" href="/admin/notices?edit={{n.id}}">编辑</a>
+<form method="post" data-confirm="确认删除「{{n.title}}」？删除后用户端不再显示。"><input type="hidden" name="op" value="delete"><input type="hidden" name="id" value="{{n.id}}"><button class="danger">删除</button></form></div></div>{% else %}{{empty('还没有发布提醒')}}{% endfor %}</article></div>
+<script>
+(()=>{const a=document.getElementById('audienceSel'),u=document.getElementById('audienceUser');if(!a||!u)return;const sync=()=>u.hidden=a.value!=='user';a.addEventListener('change',sync);sync()})()
+</script>
+{% endblock %}

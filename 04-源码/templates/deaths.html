@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% from 'panels.html' import columns, cards, chart %}
+{% block content %}
+<div class="sectionbar"><div><h2>死淘存栏日报</h2><p class="muted">每天登记死亡与淘汰数量，自动计算存栏与成活率；单日死淘突增会进入智能异常预警。</p></div>
+<div class="line">{% if areas %}<select id="area" aria-label="选择养殖批次">{% for x in areas %}<option value="{{x.id}}" {{'selected' if b and b.id==x.id}}>{{x.zone}} · {{x.name}}{{'（已结束）' if x.ended}}</option>{% endfor %}</select>{% endif %}</div></div>
+{% if not b %}<article>{{empty('请先建立养殖批次','/batches','养殖批次')}}</article>{% else %}
+{{cards([('入栏数量',b.size,'只','layers'),('累计死亡',info.deaths,'只','heart-pulse'),('累计淘汰',info.culls,'只','trending-down'),('当前存栏',info.current,'只 · 成活率 '+info.rate|string+'%','feather')])}}
+<div class="grid widegrid">
+<article><div class="heading"><h2>近 14 天死淘趋势</h2><span class="muted">{{b.zone}} · {{b.name}}</span></div>{{chart(plot)}}
+<p class="muted">同一天同一批次只保留一条记录；存栏 = 入栏数量 − 累计死亡 − 累计淘汰。</p></article>
+<article class="stack"><div class="heading"><h2>登记当日死淘</h2></div>
+<form method="post" action="/deaths" class="stack">
+<input type="hidden" name="batch" value="{{b.id}}">
+<div class="pair"><label>日期<input type="date" name="day" value="{{today}}" min="{{b.entered}}" max="{{today}}" required></label>
+<label>原因<select name="cause">{% for c in causes %}<option>{{c}}</option>{% endfor %}</select></label></div>
+<div class="pair"><label>死亡（只）<input type="number" name="deaths" min="0" max="100000" value="0" required></label>
+<label>淘汰（只）<input type="number" name="culls" min="0" max="100000" value="0" required></label></div>
+<label>备注<input name="note" maxlength="300" placeholder="选填，如 发现 2 只弱雏"></label>
+<button class="primary">{{icon('plus',15)}}登记死淘</button></form>
+<p class="muted">近 3 天内单日死淘达到入栏量 1%（至少 3 只）会自动生成“死淘数量偏高”预警。</p></article></div>
+<article><div class="heading"><h2>死淘记录 · {{rows|length}} 条</h2></div>
+{% if rows %}<div class="scroll"><table>{{columns(['日期','死亡（只）','淘汰（只）','原因','备注','记录人','操作'])}}<tbody>
+{% for r in rows %}<tr><td>{{r.day}}</td><td><b>{{r.deaths}}</b></td><td>{{r.culls}}</td><td>{{r.cause or '—'}}</td><td>{{r.note or '—'}}</td><td>{{r.actor or '—'}}</td>
+<td><form method="post" action="/deaths/{{r.id}}/delete" data-confirm="确认删除 {{r.day}} 的死淘记录？"><button class="link">删除</button></form></td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{empty('还没有死淘记录，请在上方登记')}}{% endif %}</article>
+{% endif %}{% endblock %}

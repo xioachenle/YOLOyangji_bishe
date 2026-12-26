@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% from 'panels.html' import cards, chart, columns %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">MODEL OPS / 模型运营监控</div><h2 class="display page-title">模型在每座牧场，表现如何？</h2><p class="lede">汇总全部用户端的检测调用、推理耗时与人工复核结果，观察误报、漏检与判断一致的分布，为模型迭代和阈值调整提供依据。</p></div>
+<div class="page-head-side"><div class="tabs" role="navigation" aria-label="统计周期">{% for n in [7,14,30] %}<a class="{{'on' if days==n}}" href="?days={{n}}">{{n}} 天</a>{% endfor %}</div><a class="btn" href="?days={{days}}&export=1">{{icon('download',16)}}导出 Excel</a></div></div>
+{{cards([('累计检测',o.inspections,'次','scan-line'),('检出只次',o.targets,'只次','feather'),('疑似异常只次',o.sick,'只次','triangle-alert'),('平均推理耗时',o.avg_ms if o.avg_ms is not none else '—','ms / 次','timer')])}}
+<p class="console-hint">{{icon('info',15)}}<span>人工复核 <b>{{o.reviews}}</b> 条：{{tag('误报 '+o.fp|string,'gray')}} {{tag('漏检 '+o.fn|string,'red')}} {{tag('判断一致 '+o.ok|string,'green')}} {{tag('待补拍 '+o.unsure|string,'gold')}} · 复核来自用户端“误判样本复核”，保留模型原判，仅作质量评估参考。</span></p>
+<div class="grid widegrid">
+<article><div class="heading"><h2>检测与疑似异常趋势</h2><span class="muted">近 {{days}} 天 · 按日统计</span></div>{{chart(trend_chart)}}</article>
+<article><div class="heading"><h2>每日平均推理耗时</h2><span class="muted">近 {{days}} 天 · ms</span></div>{{chart(ms_chart)}}
+<p>耗时取各用户检测记录中保存的模型推理毫秒数，不含页面交互与排队时间。</p></article></div>
+<div class="grid widegrid">
+<article><div class="heading"><h2>人工复核结论分布</h2><span class="muted">累计</span></div>{{chart(verdict_chart)}}
+<p>误报（fp）表示模型判定异常但人工复核排除；漏检（fn）表示人工复核发现模型未检出的异常位置；判断一致（ok）表示人工确认模型结果可信。</p></article>
+<article><div class="heading"><h2>检测方案使用分布</h2><span class="muted">累计 · 按巡检记录</span></div>{{chart(mode_chart)}}
+<p>两阶段方案先定位再分类，视频另计 ByteTrack 跟踪；单阶段方案直接输出目标与类别。</p></article></div>
+<article><div class="heading"><h2>各用户模型使用与复核情况 · {{o.rows|length}} 人</h2><span class="muted">按检测次数排序</span></div>
+<div class="scroll"><table>{{columns(['用户','养殖场','检测次数','平均耗时 (ms)','疑似异常只次','人工复核','误报 (fp)','漏检 (fn)','判断一致','待补拍'])}}<tbody>
+{% for r in o.rows %}{% set a=r.account %}<tr><td><a class="user-cell" href="/admin/users/{{a.id}}"><span><b>{{a.name}}</b><small>{{a.login}}</small></span></a></td><td>{{a.farm}}</td><td>{{r.detections}}</td><td>{{r.avg_ms if r.avg_ms is not none else '—'}}</td><td>{{r.sick}}</td><td>{{r.count}}</td><td>{{r.fp}}</td><td>{{r.fn}}</td><td>{{r.ok}}</td><td>{{r.unsure}}</td></tr>{% else %}<tr><td colspan="10">{{empty('暂无检测数据')}}</td></tr>{% endfor %}
+</tbody></table></div></article>
+<article><div class="heading"><h2>最近人工复核记录</h2><span class="muted">只读展示</span></div>
+{% if o.recent %}<div class="scroll"><table>{{columns(['复核时间','用户','巡检文件','复核结论','说明','复核人'])}}<tbody>
+{% for rv,ins,acc in o.recent %}<tr><td>{{rv.at.strftime('%m-%d %H:%M') if rv.at else '—'}}</td><td><a class="link" href="/admin/users/{{acc.id}}">{{acc.name}}</a></td><td>{{ins.name}}<small class="sub">#{{ins.id}} · 疑似 {{ins.sick}} 只次</small></td><td>{{tag(review_labels.get(rv.verdict,rv.verdict),{'fp':'gray','fn':'red','ok':'green','unsure':'gold'}.get(rv.verdict,'gray'))}}</td><td class="wrap-cell">{{rv.note}}</td><td>{{rv.actor or '—'}}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted">还没有人工复核记录。</p>{% endif %}</article>
+{% endblock %}

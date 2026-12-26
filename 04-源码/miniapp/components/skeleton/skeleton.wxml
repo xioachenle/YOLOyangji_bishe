@@ -1,0 +1,9 @@
+<view class="sk">
+  <view class="sk-card" wx:for="{{list}}" wx:key="*this">
+    <view class="sk-line sk-w35"></view>
+    <view class="sk-line sk-w85"></view>
+    <view class="sk-block" wx:if="{{variant === 'card'}}"></view>
+    <view class="sk-line sk-w60"></view>
+    <view class="sk-line sk-w45" wx:if="{{variant === 'card'}}"></view>
+  </view>
+</view>

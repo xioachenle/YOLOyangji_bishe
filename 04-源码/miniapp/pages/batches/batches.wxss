@@ -1,0 +1,14 @@
+.score { text-align: center; background: var(--paper-2); border: 2rpx solid var(--line); border-radius: 18rpx; padding: 12rpx 20rpx; min-width: 120rpx; flex-shrink: 0; }
+.score-v { font-size: 44rpx; line-height: 1.2; }
+.score-l { font-size: 20rpx; color: var(--muted); margin-top: 2rpx; }
+.score.ok .score-v { color: var(--ok); }
+.score.warn .score-v { color: var(--warn); }
+.score.bad .score-v { color: var(--bad); }
+.score.muted .score-v { color: var(--muted-2); }
+
+.fact-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12rpx; }
+.fact { background: var(--paper-2); border-radius: 16rpx; padding: 16rpx 8rpx; text-align: center; }
+.fact-v { font-size: 32rpx; line-height: 1.3; }
+.fact-u { font-size: 20rpx; font-weight: 400; color: var(--muted); margin-left: 2rpx; }
+.fact-l { font-size: 20rpx; color: var(--muted); margin-top: 2rpx; }
+.footer-note { white-space: pre-line; }

@@ -1,0 +1,58 @@
+<view class="page">
+  <skeleton wx:if="{{loading && !devices.length}}" rows="{{2}}" />
+  <view class="error-box" wx:if="{{error}}" bindtap="refresh">{{error}}（点此重试）</view>
+
+  <view class="card rise" wx:if="{{devices.length}}">
+    <view class="eyebrow">选择监测设备</view>
+    <picker class="mt16" mode="selector" range="{{deviceNames}}" value="{{deviceIndex}}" bindchange="onDevice">
+      <view class="field row between"><text class="ellipsis strong">{{deviceNames[deviceIndex]}}</text><text class="muted">切换 ▾</text></view>
+    </picker>
+    <view class="row between mt16">
+      <text class="tiny">所属批次：{{selectedDevice.batch_name}}</text>
+      <text class="tiny">最近读数：{{latest ? latest.at : '暂无'}}</text>
+    </view>
+    <view class="tip-box mt16" wx:if="{{latest && latest.issuesText}}">最近一条读数越界：{{latest.issuesText}}</view>
+    <view class="tiny mt16" wx:if="{{selectedDevice && !selectedDevice.active}}">该设备已停用，仅显示历史读数。</view>
+  </view>
+  <view class="card rise" wx:elif="{{!loading && !error}}">
+    <view class="empty"><view class="empty-art">境</view><view class="empty-title">还没有监测设备</view><view class="small">请在网页端“监测设备管理”创建采集点，再录入、模拟采集或由传感器上报读数。</view></view>
+  </view>
+
+  <block wx:if="{{selectedDevice}}">
+    <view class="card rise" style="animation-delay: 70ms">
+      <view class="row between">
+        <view class="eyebrow">最新读数</view>
+        <view class="tiny">点击指标查看近期曲线</view>
+      </view>
+      <view class="metric-grid mt16">
+        <view class="metric {{metric === item.key ? 'active' : ''}} {{item.bad ? 'bad' : ''}}" wx:for="{{metrics}}" wx:key="key" data-key="{{item.key}}" hover-class="btn-hover" bindtap="onMetric">
+          <view class="metric-name">{{item.name}}<text class="metric-bad" wx:if="{{item.bad}}">越界</text></view>
+          <view class="metric-v num">{{item.valueText}}<text class="metric-u">{{item.unit}}</text></view>
+        </view>
+      </view>
+      <view class="tiny mt16" wx:if="{{!latest}}">该设备暂无读数记录。</view>
+    </view>
+
+    <view class="card rise" style="animation-delay: 130ms">
+      <view class="section-head">
+        <view class="eyebrow">{{metricName}} · 近期曲线</view>
+        <view class="tiny">{{chartLabels.length}} 条读数</view>
+      </view>
+      <trend-chart type="line" height="{{220}}" labels="{{chartLabels}}" series="{{metricSeries}}" refs="{{metricRefs}}" />
+      <view class="tiny mt8">红色虚线为预警上下限（可在网页端“检测参数配置”调整）；超出范围会在最新读数与下方列表中标注。</view>
+    </view>
+
+    <view class="card rise" wx:if="{{readingRows.length}}" style="animation-delay: 190ms">
+      <view class="eyebrow mb16">最近读数记录（显示最近 {{readingRows.length}} 条）</view>
+      <view class="rd" wx:for="{{readingRows}}" wx:key="id">
+        <view class="row between">
+          <text class="strong small">{{item.at}}</text>
+          <view class="tag tag-bad" wx:if="{{item.issues}}">{{item.issues}} 越界</view>
+        </view>
+        <view class="tiny mt8">{{item.text}}</view>
+      </view>
+    </view>
+  </block>
+
+  <view class="footer-note"><view>环境读数区分模拟采集、人工录入与传感器上报；</view><view>手机端仅供查看，采集操作与设备密钥管理请在网页端办理。</view></view>
+</view>

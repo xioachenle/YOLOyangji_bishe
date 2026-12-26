@@ -1,0 +1,47 @@
+{% extends 'base.html' %}{% from 'panels.html' import columns %}
+{% block content %}
+<div class="sectionbar"><div><h2>免疫与用药档案</h2><p class="muted">按参考免疫程序自动生成计划；用药后自动计算休药期，休药期内该批次鸡蛋、鸡肉不得上市。</p></div>
+<div class="line">{% if areas %}<select id="area" aria-label="选择养殖批次">{% for x in areas %}<option value="{{x.id}}" {{'selected' if b and b.id==x.id}}>{{x.zone}} · {{x.name}}{{'（已结束）' if x.ended}}</option>{% endfor %}</select>{% endif %}</div></div>
+{% if not b %}<article>{{empty('请先建立养殖批次','/batches','养殖批次')}}</article>{% else %}
+<div class="grid widegrid">
+<article><div class="heading"><h2>免疫计划与接种记录</h2><span class="muted">{{b.name}} · 当前 {{b.days()}} 日龄</span></div>
+<div class="scroll"><table>{{columns(['参考日龄','疫苗 / 接种途径','计划日期','状态','操作'])}}<tbody>
+{% for r in plan %}<tr><td>{{r.age}} 日龄</td><td><b>{{r.name}}</b><small class="sub">{{r.method}}</small></td><td>{{r.due}}</td>
+<td>{% if r.state=='done' %}{{tag('已接种','green')}}{% elif r.state=='overdue' %}{{tag('已逾期','red')}}{% elif r.state=='due' %}{{tag('7 天内到期','gold')}}{% else %}{{tag('待接种','gray')}}{% endif %}</td>
+<td>{% if r.rec %}<small class="sub">{{r.rec.day}} 完成{{' · 批号 '+r.rec.batch_no if r.rec.batch_no}}</small><form method="post" action="/meds/vaccine/{{r.rec.id}}/delete" data-confirm="确认撤销这条接种记录？"><button class="link">撤销</button></form>
+{% else %}<form method="post" action="/meds/vaccine" class="line"><input type="hidden" name="batch" value="{{b.id}}"><input type="hidden" name="plan_key" value="{{r.key}}"><input type="hidden" name="day" value="{{today}}"><button class="btn sm primary">标记已接种</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted">免疫程序为参考模板，具体请以当地兽医主管部门和执业兽医要求为准。</p>
+{% if extras %}<h3 class="mt-18">其他免疫记录</h3><div class="scroll"><table>{{columns(['日期','疫苗','途径','批号','记录人','操作'])}}<tbody>{% for v in extras %}<tr><td>{{v.day}}</td><td>{{v.vaccine}}</td><td>{{v.method or '—'}}</td><td>{{v.batch_no or '—'}}</td><td>{{v.actor or '—'}}</td><td><form method="post" action="/meds/vaccine/{{v.id}}/delete" data-confirm="确认删除这条免疫记录？"><button class="link">删除</button></form></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+<details class="fold"><summary>{{icon('plus',14)}}补充手动免疫记录</summary>
+<form method="post" action="/meds/vaccine" class="filters">
+<input type="hidden" name="batch" value="{{b.id}}">
+<label>疫苗名称<input name="vaccine" required maxlength="80" placeholder="如 禽流感 H9 灭活苗"></label>
+<label>途径<select name="method"><option>滴鼻或点眼</option><option>滴口</option><option>饮水</option><option>皮下注射</option><option>肌注</option><option>刺种</option><option>其他</option></select></label>
+<label>日期<input type="date" name="day" value="{{today}}" required max="{{today}}"></label>
+<label>疫苗批号<input name="batch_no" maxlength="60" placeholder="选填"></label>
+<button class="primary">记录接种</button></form></details>
+</article>
+<article class="stack"><div class="heading"><h2>用药与休药期提醒</h2><span class="pill plain">{{icon('pill',13)}}自动计算</span></div>
+{% for m,st in rows if st[0]!='已结束' %}<div class="fact"><span><b>{{m.drug}}</b><small>{{m.start_day}} 起 · 疗程 {{m.days}} 天 · 休药 {{m.withdrawal_days}} 天</small></span><span class="line">{{tag(st[0],st[1])}}<b>{{m.withdraw_until}}</b></span></div>{% else %}<p class="muted">当前没有处于用药或休药期的记录。</p>{% endfor %}
+<p class="muted">休药期内该批次鸡蛋、鸡肉不得上市销售；产蛋期禁用药物请查阅 <a class="link" href="/handbook?cat=disease&a=disease-meds">用药安全须知</a>。</p>
+<div class="advice">{{icon('info',18)}}不确定用什么药时，先隔离并请兽医诊断，不要自行加大剂量或混用药物。</div>
+</article></div>
+<article><div class="heading"><h2>用药记录 · {{rows|length}} 条</h2></div>
+<form method="post" action="/meds/medication" class="filters">
+<input type="hidden" name="batch" value="{{b.id}}">
+<label>药品名称<input name="drug" required maxlength="80" placeholder="如 恩诺沙星可溶性粉"></label>
+<label>类别<select name="category">{% for k,v in med_kinds.items() %}<option value="{{k}}">{{v}}</option>{% endfor %}</select></label>
+<label>用法用量<input name="dose" maxlength="80" placeholder="如 每升水 0.1 g"></label>
+<label>途径<select name="route"><option>饮水</option><option>拌料</option><option>注射</option><option>外用</option><option>其他</option></select></label>
+<label>开始日期<input type="date" name="start_day" value="{{today}}" min="{{b.entered}}" max="{{today}}" required></label>
+<label>疗程（天）<input type="number" name="days" min="1" max="60" value="3" required></label>
+<label>休药期（天）<input type="number" name="withdrawal_days" min="0" max="120" value="0" required></label>
+<label>备注<input name="note" maxlength="300" placeholder="选填"></label>
+<button class="primary">{{icon('plus',15)}}添加用药</button></form>
+{% if rows %}<div class="scroll"><table>{{columns(['开始日期','药品','类别','途径','疗程','休药期至','状态','记录人','操作'])}}<tbody>
+{% for m,st in rows %}<tr><td>{{m.start_day}}</td><td><b>{{m.drug}}</b>{% if m.dose %}<small class="sub">{{m.dose}}</small>{% endif %}</td><td>{{med_kinds.get(m.category,m.category)}}</td><td>{{m.route or '—'}}</td><td>{{m.days}} 天</td><td>{{m.withdraw_until}}<small class="sub">休药 {{m.withdrawal_days }} 天</small></td><td>{{tag(st[0],st[1])}}</td><td>{{m.actor or '—'}}</td><td><form method="post" action="/meds/medication/{{m.id}}/delete" data-confirm="确认删除这条用药记录？"><button class="link">删除</button></form></td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{empty('还没有用药记录，请在上方添加')}}{% endif %}
+<p class="muted">休药期计算：开始日期 + 疗程天数 − 1 + 休药期天数。</p>
+</article>
+{% endif %}{% endblock %}

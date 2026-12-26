@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% from 'panels.html' import columns %}{% block content %}
+<div class="sectionbar"><form class="line"><select name="record" aria-label="选择巡检"><option value="">全部复核记录</option>{% for x in ([r] if r and r not in recent else [])+recent %}<option value="{{x.id}}" {{'selected' if x==r}}>#{{x.id}} · {{x.name}}</option>{% endfor %}</select>
+<select name="type" aria-label="复核类型"><option value="">所有结果</option>{% for k,v in verdicts.items() %}<option value="{{k}}" {{'selected' if request.args.type==k}}>{{v}}</option>{% endfor %}</select><button>查询</button></form>{{export()}}</div>
+{% if r %}<div class="grid widegrid"><article><div class="heading"><h2>模型标注 · #{{r.id}}</h2><a class="link" href="/record/{{r.id}}">对照原件</a></div>{% include 'media.html' %}</article>
+<article class="stack"><h2>人工复核</h2><p>原判定为 {{r.sick}} / {{r.total}} 只次疑似异常。复核保留原始预测，独立于告警结案。已复核的记录将锁定关联批次和文件。</p>
+{% if manage %}<form method="post" class="stack"><input type="hidden" name="record" value="{{r.id}}"><label>结论<select name="verdict">{% for k,v in verdicts.items() if k!='fp' or r.sick %}<option value="{{k}}">{{v}}</option>{% endfor %}</select></label>
+<label>复核依据<textarea required name="note" maxlength="500" placeholder="记录目标位置、轨迹编号或漏检时间点"></textarea></label><button class="primary">保存复核</button></form>{% endif %}</article></div>
+{% else %}<article><h2>选择需要核对的样本</h2><p>上方可选择最近 20 条检测，也可从任意检测详情进入复核。</p>{{records(recent[:4],True)}}</article>{% endif %}
+<article><h2>复核台账</h2>{% for x in page.items %}<div class="signal"><a class="link" href="?record={{x.record_id}}">#{{x.record_id}}</a><div class="title">{{x.note}}<p>{{x.actor}} · {{x.at.strftime('%Y-%m-%d %H:%M')}}</p></div>{{tag(verdicts[x.verdict],'blue')}}</div>{% else %}{{empty('尚无复核记录')}}{% endfor %}{{pagebar(page.page,page.pages,page.total)}}</article>
+{% endblock %}

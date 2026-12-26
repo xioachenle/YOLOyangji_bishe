@@ -1,0 +1,14 @@
+{% set menu=[
+('管理驾驶舱','gauge',[('/admin','管理总览','gauge'),('/admin/activity','用户活跃度','activity'),('/admin/retention','留存分析','refresh-ccw'),('/admin/data','数据统计','chart-column')]),
+('用户管理','users',[('/admin/users','用户列表','users'),('/admin/behavior','行为记录','scroll-text'),('/admin/feedback','用户反馈','message-square-text'),('/admin/notices','提醒公告','megaphone')]),
+('内容与模型','database',[('/admin/handbook','手册管理','book-open'),('/admin/modelops','模型运营','cpu')]),
+('账号','user',[('/account','个人中心','user')])] %}
+{% set active='/admin/users' if request.path.startswith('/admin/users/') else request.path %}
+{% set en=['OVERVIEW','USERS','CONTENT','ACCOUNT'] %}
+{% for name,symbol,links in menu %}
+{% set opened=active in links|map('first')|list %}
+{% if opened %}{% set head.group=name %}{% set head.en=en[loop.index0] %}{% endif %}
+<div class="nav-group"><div class="nav-group-label">{{name}} · {{en[loop.index0]}}</div>
+{% for url,label,icon_name in links %}
+<a href="{{url}}" class="nav-item{{' selected' if active==url}}" {% if active==url %}aria-current="page"{% endif %}>{{icon(icon_name,18)}}<span>{{label}}</span></a>
+{% endfor %}</div>{% endfor %}

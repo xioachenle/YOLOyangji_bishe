@@ -1,0 +1,37 @@
+<view class="page page-tab">
+  <view class="seg-wrap rise">
+    <seg-tabs items="{{tabs}}" value="{{state}}" bind:change="setState" />
+  </view>
+
+  <skeleton wx:if="{{loading && !list.length}}" rows="{{3}}" variant="list" />
+  <view class="error-box" wx:if="{{error}}" bindtap="refresh">{{error}}（点此重试）</view>
+
+  <view class="card rise" wx:if="{{!loading && !list.length && !error}}">
+    <view class="empty">
+      <view class="empty-art">铃</view>
+      <view class="empty-title">{{state ? '该状态下暂无告警' : '暂无告警记录'}}</view>
+      <view class="small">检测出现疑似异常时会自动生成告警。{{state ? '' : '去“检测”页拍一张试试。'}}</view>
+    </view>
+  </view>
+
+  <view class="card alert-card rise" wx:for="{{list}}" wx:key="id" style="animation-delay: {{index < 6 ? index * 60 : 360}}ms" data-id="{{item.id}}" bindtap="onItem" hover-class="btn-hover">
+    <view class="row top gap20">
+      <fade-img src="{{item.thumbUrl}}" w="{{148}}" h="{{148}}" radius="{{18}}" />
+      <view class="grow">
+        <view class="row gap8 wrap">
+          <view class="tag {{item.levelTone}}">{{item.level}}</view>
+          <view class="tag tag-{{item.tone}}">{{item.state_label}}</view>
+          <text class="small muted ellipsis grow">#{{item.id}} · {{item.batch_name || '未关联批次'}}</text>
+        </view>
+        <view class="mt8"><text class="strong rust">疑似异常 {{item.sick}} 只次</text><text class="muted"> / 共 {{item.total}} 只次</text></view>
+        <view class="tiny mt8 ellipsis">{{item.at}} · {{item.name}}</view>
+        <view class="tiny mt8" wx:if="{{item.last}}">最近处置：{{item.last.action}}（{{item.last.actor}}）</view>
+        <view class="tiny mt8" wx:if="{{item.due}}">计划复查 {{item.due}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="more-tip" wx:if="{{loadingMore}}"><view class="spinner"></view><text>加载更多…</text></view>
+  <view class="more-tip" wx:elif="{{list.length && !hasMore}}">— 没有更多告警了 —</view>
+  <view class="footer-note"><view>告警处置只追加人工复核记录，不修改模型原判；</view><view>批量处置、导出告警台账和关联复查依据请在网页端办理。</view></view>
+</view>

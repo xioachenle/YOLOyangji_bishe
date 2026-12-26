@@ -1,0 +1,18 @@
+.login { padding: 28rpx 24rpx 56rpx; }
+.login-hero { padding: 44rpx 36rpx 40rpx; }
+.login-sub { color: #D7E3D8; font-size: 28rpx; margin-top: 6rpx; }
+.login-badges { display: flex; flex-wrap: wrap; gap: 14rpx; margin-top: 32rpx; }
+.badge {
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+  background: rgba(248, 243, 231, .14);
+  border: 2rpx solid rgba(248, 243, 231, .28);
+  color: #F3EFE2;
+  font-size: 24rpx;
+}
+.form-card { padding: 30rpx 28rpx 28rpx; }
+.form-card .field-label:first-of-type { margin-top: 26rpx; }
+.login-hint { margin-top: 30rpx; padding-top: 24rpx; border-top: 2rpx dashed var(--line-2); }
+.hint-row { display: flex; align-items: flex-start; gap: 14rpx; color: var(--muted); font-size: 24rpx; line-height: 1.7; }
+.hint-row + .hint-row { margin-top: 10rpx; }
+.hint-dot { width: 10rpx; height: 10rpx; border-radius: 50%; background: var(--leaf); margin-top: 14rpx; flex-shrink: 0; }
